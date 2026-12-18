@@ -59,9 +59,11 @@ describe("share params", () => {
     expect(explicit.settings.floorType).toBe("mix");
   });
 
-  it("leaves free play on the present-day floor type when type is omitted", () => {
+  it("uses mix in free play unless the link sets another floor type", () => {
     const parsed = parseShareParams(new URLSearchParams("view=free"));
-    expect(parsed.settings.floorType).toBe("cash");
+    expect(parsed.settings.floorType).toBe("mix");
     expect(parsed.picked.every((choice) => choice === null)).toBe(true);
+    expect(parseShareParams(new URLSearchParams("view=free&type=cash")).settings.floorType).toBe("cash");
+    expect(parseShareParams(new URLSearchParams("view=free&type=capability")).settings.floorType).toBe("capability");
   });
 });

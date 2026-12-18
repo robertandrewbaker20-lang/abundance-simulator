@@ -73,10 +73,9 @@ export function MythDialog({ open, onClose }: { open: boolean; onClose: () => vo
                 <strong>The real concern. </strong>
                 {card.concern}
               </p>
-              {card.placeholder ? <p className="placeholder">{card.placeholder}</p> : null}
               <p className="sources">
                 {card.sources.map((source) => (
-                  <a key={source.href} href={source.href} target="_blank" rel="noreferrer">
+                  <a key={source.href} href={source.href} target="_blank" rel="noopener noreferrer">
                     {source.label}
                   </a>
                 ))}

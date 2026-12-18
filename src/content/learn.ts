@@ -27,7 +27,7 @@ export const LEARN_MODULES: LearnModule[] = [
     paragraphs: [
       "Cash (UBI) is a monthly amount every adult can spend. It is flexible, and it bids for whatever is scarce.",
       "Capability (UBC) is the same size of floor delivered as tools, skills, compute, and access rather than only cash. In this model it does not push rents up.",
-      "Mix, the guided-mode default, splits the floor halfway between cash and capability.",
+      "Mix, the default in guided mode and free play, splits the floor halfway between cash and capability.",
       "Universal basic services (UBS) means providing essentials directly. This version has no separate services slider. The capability choice is the path that avoids bidding up locked housing.",
     ],
   },
@@ -98,7 +98,6 @@ export type MythCard = {
   truth: string;
   concern: string;
   hopeful?: string;
-  placeholder?: string;
   sources: { label: string; href: string }[];
 };
 
@@ -107,14 +106,16 @@ export const MYTHS: MythCard[] = [
     id: "data-centers",
     myth: "Data centers ruin the grid and drain water.",
     truth:
-      "Demand is rising fast. The IEA says data center electricity use grew 17% in 2025 and is set to double by 2030. Tech companies signed about 40% of corporate renewable power deals in 2025, and onsite batteries could make data centers useful to the grid with the right incentives.",
+      "Demand is rising fast. The IEA says data center electricity use grew 17% in 2025 and is set to double by 2030. Tech companies signed about 40% of corporate renewable power deals in 2025, and onsite batteries could make data centers useful to the grid with the right incentives. On water, Lawrence Berkeley National Laboratory found that U.S. data centers used roughly 17.5 billion gallons (about 66 billion liters) of direct water in 2023 and roughly 211 billion gallons (about 800 billion liters) of indirect water embedded in the electricity they used. Efficiency varies sharply: LBNL puts the U.S. data center average at just over 0.36 L/kWh through 2023, while newer cloud sites report lower figures (0.27 L/kWh at Microsoft in FY2025 and 0.12 L/kWh at AWS in 2025) and closed-loop cooling approaches near-zero direct cooling water.",
     concern: "Grid connections, transformers, and local water and noise complaints.",
-    placeholder:
-      "Data-center water use — placeholder. This number will be filled in once primary sources are verified. Nothing is invented here.",
     sources: [
       {
         label: "IEA, April 2026",
         href: "https://www.iea.org/news/data-centre-electricity-use-surged-in-2025-even-with-tightening-bottlenecks-driving-a-scramble-for-solutions",
+      },
+      {
+        label: "Lawrence Berkeley National Laboratory, Dec 2024",
+        href: "https://eta-publications.lbl.gov/sites/default/files/2024-12/us_data_center_energy_usage_report_lbnl-2001637.pdf",
       },
     ],
   },
@@ -167,7 +168,7 @@ export const MYTHS: MythCard[] = [
     id: "orbital",
     myth: "Space and orbital data centers are pure sci-fi.",
     truth:
-      "Small computing satellites are already flying, including Starcloud-1 (Nov 2025) and Google's first Suncatcher prototype (Oct 2026).",
+      "Small computing satellites are already flying, including Starcloud-1 (Nov 2025) and Google's first Suncatcher prototype (Oct 1, 2026). Kepler Communications launched 10 optical-relay satellites with on-orbit compute on Jan 11, 2026.",
     concern:
       "Large orbital data centers are still plans. They need much cheaper launch and new ways to shed heat.",
     sources: [
@@ -175,6 +176,10 @@ export const MYTHS: MythCard[] = [
       {
         label: "Google Project Suncatcher prototype",
         href: "https://blog.google/innovation-and-ai/models-and-research/google-research/project-suncatcher-prototype/",
+      },
+      {
+        label: "Kepler Communications, Jan 11, 2026",
+        href: "https://kepler.space/kepler-successfully-launches-first-tranche-of-optical-relay-satellites/",
       },
     ],
   },

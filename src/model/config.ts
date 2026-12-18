@@ -36,7 +36,7 @@ export const FLOOR_TYPES: { id: FloorType; label: string; hint: string }[] = [
   {
     id: "mix",
     label: "Mix",
-    hint: "Half cash, half capability. The guided-mode default.",
+    hint: "Half cash, half capability. The default in guided mode and free play.",
   },
 ];
 
@@ -122,11 +122,14 @@ export const PRESENT_SETTINGS: Settings = {
   workweek: 40,
 };
 
-/** Guided mode starts on today's sliders, with the floor type set to Mix. */
+/** Guided mode and free play start on today's sliders, with the floor type set to Mix. */
 export const GUIDED_START: Settings = {
   ...PRESENT_SETTINGS,
   floorType: "mix",
 };
+
+/** Free play opens here unless a preset or an explicit floor type in the URL says otherwise. */
+export const FREE_PLAY_START: Settings = { ...GUIDED_START };
 
 export type ChoiceId = "stagnate" | "balanced" | "bold";
 

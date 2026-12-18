@@ -42,6 +42,8 @@ test("skip to free play and morph with a slider and both presets", async ({ page
   await page.goto("/");
   await page.getByRole("button", { name: "Jump straight to Free Play" }).click();
   await expect(page.getByRole("heading", { name: "Move any lever" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: /^Mix/ })).toBeChecked();
+  await expect(page.getByText("Illustration Model — Not a Forecast")).toHaveCount(1);
   const before = await morphOf(page);
   await setRange(page, /Solar & Batteries Share/, "85");
   await expect.poll(() => morphOf(page)).not.toBeCloseTo(before, 2);
@@ -61,7 +63,14 @@ test("myth-busters shows six cards and learn the basics opens", async ({ page })
   const myths = page.getByRole("dialog", { name: "Myth-Busters" });
   await expect(myths).toBeVisible();
   await expect(myths.locator(".myth-card")).toHaveCount(6);
-  await expect(myths.getByText(/placeholder/i)).toBeVisible();
+  await expect(myths.getByText("17.5 billion gallons")).toBeVisible();
+  await expect(myths.getByText(/0\.36 L\/kWh/)).toBeVisible();
+  await expect(myths.locator(".placeholder")).toHaveCount(0);
+  await expect(myths.getByText(/Kepler Communications launched 10 optical-relay satellites/)).toBeVisible();
+  await expect(myths.getByRole("link", { name: "Lawrence Berkeley National Laboratory, Dec 2024" })).toHaveAttribute(
+    "href",
+    "https://eta-publications.lbl.gov/sites/default/files/2024-12/us_data_center_energy_usage_report_lbnl-2001637.pdf",
+  );
   await myths.getByRole("button", { name: "Close" }).click();
 
   await page.getByRole("button", { name: "Learn the Basics" }).click();
@@ -119,6 +128,11 @@ test("phone width does not scroll sideways", async ({ page }) => {
   await expectNoHorizontalScroll(page);
   await page.goto("/?view=free");
   await expectNoHorizontalScroll(page);
+  const lines = await page
+    .locator(".meter-top strong")
+    .filter({ hasText: "$0 / yr" })
+    .evaluate((element) => element.getClientRects().length);
+  expect(lines).toBe(1);
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("button", { name: "Myth-Busters" }).click();
   await expect(page.locator(".myth-card")).toHaveCount(6);
@@ -159,11 +173,62 @@ test("myth-buster source links stay readable on the white cards", async ({ page 
   await page.goto("/");
   await page.getByRole("button", { name: "Myth-Busters" }).click();
   const link = page.getByRole("dialog", { name: "Myth-Busters" }).locator(".myth-card a").first();
+  await expectHighContrastLink(link);
+});
+
+test("explore opens from the nav, filters trails, and walks every tab", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore" }).click();
+  const explore = page.getByRole("dialog", { name: "Explore" });
+  await expect(explore).toBeVisible();
+  await expect(explore.getByRole("tab", { name: "What's Already Real" })).toHaveAttribute("aria-selected", "true");
+  await expect(explore.getByText("Scaling").first()).toBeVisible();
+  await expect(explore.getByText("Early Commercial").first()).toBeVisible();
+  await expect(explore.getByText("Pilot").first()).toBeVisible();
+  await expect(explore.getByText("Lab Demo → Pilot")).toBeVisible();
+  await expectHighContrastLink(explore.locator(".explore-card a").first());
+
+  await explore.getByRole("tab", { name: "Read & Watch" }).click();
+  await expect(explore.getByRole("heading", { name: "Abundance: The Future Is Better Than You Think" })).toBeVisible();
+  await expect(explore.getByText("Peter H. Diamandis & Steven Kotler · 2012")).toBeVisible();
+  await expect(explore.getByText("Ezra Klein & Derek Thompson · 2025")).toBeVisible();
+
+  await explore.getByRole("tab", { name: "Sci-Fi That Stretches the Brain" }).click();
+  await expect(explore.getByRole("heading", { name: "The Player of Games" })).toBeVisible();
+
+  await explore.getByRole("tab", { name: "The Dream Wall" }).click();
+  await expect(explore.getByText("Speculation & Optimism", { exact: true })).toHaveCount(6);
+  await expect(explore.getByText("$93,870")).toHaveCount(0);
+
+  await explore.getByRole("tab", { name: "What's Already Real" }).click();
+  await explore.getByRole("button", { name: "Hard Data" }).click();
+  await expect(explore.getByRole("tab", { name: "What's Already Real (3)" })).toHaveAttribute("aria-selected", "true");
+  await expect(explore.getByRole("heading", { name: "Waymo" })).toBeVisible();
+  await expect(explore.getByRole("heading", { name: "Tesla FSD and Cybercab" })).toHaveCount(0);
+  await explore.getByRole("button", { name: "Show all" }).click();
+  await expect(explore.getByRole("heading", { name: "Tesla FSD and Cybercab" })).toBeVisible();
+  await explore.getByRole("button", { name: "Close" }).click();
+  await expect(explore).toBeHidden();
+});
+
+test("closing explore from the phone menu returns focus to the menu button", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("button", { name: "Explore" }).click();
+  const dialog = page.getByRole("dialog", { name: "Explore" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator(".menu-button")).toBeFocused();
+});
+
+async function expectHighContrastLink(link: ReturnType<Page["locator"]>) {
   await expect(link).toBeVisible();
   const contrast = await link.evaluate((element) => {
     const color = getComputedStyle(element).color;
     const match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-    if (!match) return 0;
+    if (!match) return { color, ratio: 0 };
     const channel = (value: number) => {
       const unit = value / 255;
       return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4;
@@ -176,7 +241,7 @@ test("myth-buster source links stay readable on the white cards", async ({ page 
   });
   expect(contrast.color).toBe("rgb(29, 78, 216)");
   expect(contrast.ratio).toBeGreaterThanOrEqual(4.5);
-});
+}
 
 test("closing a phone dialog returns focus to the menu button", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });

@@ -55,7 +55,7 @@ export function parseShareParams(params: ReadableParams): ShareState {
     investment: params.get("invest"),
     workweek: params.get("week"),
   });
-  if (view === "guided" && !FLOOR_TYPES.some((type) => type.id === explicitType)) {
+  if (!FLOOR_TYPES.some((type) => type.id === explicitType)) {
     settings.floorType = GUIDED_START.floorType;
   }
   return { view, step, settings, picked: picksFromParams(params.get("picks"), settings, step, view) };

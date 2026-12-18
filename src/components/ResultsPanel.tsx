@@ -1,4 +1,4 @@
-import { BANDS, DISCLOSURE } from "@/model/config";
+import { BANDS } from "@/model/config";
 import type { ModelResult } from "@/model/compute";
 import { formatAnnual, formatMoney, formatScore } from "@/lib/format";
 
@@ -92,8 +92,6 @@ export function ResultsPanel({ result }: { result: ModelResult }) {
           </div>
         </dl>
       </div>
-
-      <p className="disclosure">{DISCLOSURE}</p>
     </section>
   );
 }

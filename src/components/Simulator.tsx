@@ -4,15 +4,16 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { useSearchParams } from "next/navigation";
 import { Cityscape } from "@/components/Cityscape";
 import { LearnDialog, MythDialog } from "@/components/Dialogs";
+import { ExploreDialog } from "@/components/ExploreDialog";
 import { Hero } from "@/components/Hero";
 import { ResultsPanel } from "@/components/ResultsPanel";
 import {
   DISCLOSURE,
   FLOOR_TYPES,
+  FREE_PLAY_START,
   GUIDED,
   GUIDED_START,
   PRESETS,
-  PRESENT_SETTINGS,
   SLIDERS,
   type ChoiceId,
   type FloorType,
@@ -36,6 +37,7 @@ export function Simulator() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [learnOpen, setLearnOpen] = useState(false);
   const [mythOpen, setMythOpen] = useState(false);
+  const [exploreOpen, setExploreOpen] = useState(false);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const titleRef = useRef<HTMLHeadingElement>(null);
   const dialogOpenerRef = useRef<HTMLButtonElement | null>(null);
@@ -103,7 +105,7 @@ export function Simulator() {
   }, [menuOpen]);
 
   useEffect(() => {
-    const open = learnOpen || mythOpen;
+    const open = learnOpen || mythOpen || exploreOpen;
     if (dialogWasOpen.current && !open) {
       const mobile = window.matchMedia("(max-width: 720px)").matches;
       const target = mobile
@@ -112,12 +114,13 @@ export function Simulator() {
       target?.focus();
     }
     dialogWasOpen.current = open;
-  }, [learnOpen, mythOpen]);
+  }, [learnOpen, mythOpen, exploreOpen]);
 
-  function openDialog(kind: "learn" | "myth", button: HTMLButtonElement) {
+  function openDialog(kind: "learn" | "myth" | "explore", button: HTMLButtonElement) {
     dialogOpenerRef.current = button;
-    if (kind === "learn") setLearnOpen(true);
-    else setMythOpen(true);
+    setLearnOpen(kind === "learn");
+    setMythOpen(kind === "myth");
+    setExploreOpen(kind === "explore");
     setMenuOpen(false);
   }
 
@@ -130,7 +133,7 @@ export function Simulator() {
   }
 
   function jumpToFreePlay() {
-    setSettings(PRESENT_SETTINGS);
+    setSettings(FREE_PLAY_START);
     setFreeEntry("present");
     setView("free");
     setMenuOpen(false);
@@ -176,7 +179,7 @@ export function Simulator() {
   const freeCopy =
     freeEntry === "guided"
       ? "Your guided choices are already here. Presets jump to a whole future at once."
-      : sameSettings(settings, PRESENT_SETTINGS)
+      : sameSettings(settings, FREE_PLAY_START)
         ? "Starting from Present Day 2026. Move any lever or pick a preset."
         : "Move any lever, or pick a preset to jump to a whole future at once.";
 
@@ -202,6 +205,9 @@ export function Simulator() {
           </button>
           <button type="button" onClick={(event) => openDialog("myth", event.currentTarget)}>
             Myth-Busters
+          </button>
+          <button type="button" onClick={(event) => openDialog("explore", event.currentTarget)}>
+            Explore
           </button>
         </nav>
       </header>
@@ -355,6 +361,7 @@ export function Simulator() {
 
       <LearnDialog open={learnOpen} onClose={() => setLearnOpen(false)} />
       <MythDialog open={mythOpen} onClose={() => setMythOpen(false)} />
+      <ExploreDialog open={exploreOpen} onClose={() => setExploreOpen(false)} />
     </div>
   );
 }
