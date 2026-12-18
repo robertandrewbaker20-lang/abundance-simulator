@@ -36,7 +36,7 @@ export const LEARN_MODULES: LearnModule[] = [
     paragraphs: [
       "Technology does not automatically fix the pipes it has to flow through. A weak housing and grid buildout cuts the growth gains from robots and solar by up to 60%.",
       "The grid warning lights up when solar is above 75% and buildout is below 50. Above a high share of variable clean power, wires, transformers, and backup start to matter as much as the panels.",
-      "The housing warning lights up when buildout is below 30 and the cash part of the floor is above $500 a month.",
+      "The housing warning lights up when buildout is at or below 30 and the cash part of the floor is above $500 a month.",
       "Two different paths can look dark. One is stagnation: blocking energy, robots, or housing. The other is high-tech inequality: robots race ahead, and the gains are not shared or the grid and housing are not fixed.",
     ],
   },
@@ -46,6 +46,7 @@ export const LEARN_MODULES: LearnModule[] = [
       "Weekly free time here is waking hours not spent at paid work: 112 minus the workweek. The slider runs from 24 to 40 hours.",
       "Each hour cut from 40 costs 2.5% of output before any help from machines. Robots offset 50% to 95% of that loss, depending on how widely they are adopted.",
       "A 24-hour week with no extra automation cuts year-10 GDP to about $30.6 trillion. Shorter hours need the robots if the economy is going to pay for them.",
+      "Real-world cash and basic-income trials, including pilots in Finland, Stockton, and Kenya, have paid people a regular amount with no work test. People in those trials generally kept working and used the money on food, bills, and stability. This model does not copy any one trial. It only asks what a floor does when housing is scarce, and when it is not.",
       "The model is deliberately cautious. It does not assume a shorter week is free.",
     ],
   },
@@ -121,9 +122,9 @@ export const MYTHS: MythCard[] = [
     id: "solar",
     myth: "Solar and batteries can't power a modern economy.",
     truth:
-      "Costs collapsed. Global utility solar fell about 91% from 2010 to 2024, to $0.043/kWh.",
+      "Costs collapsed. IRENA reports utility-scale solar fell 90% from 2010 to 2024, from $0.417/kWh to $0.043/kWh.",
     concern:
-      "Above roughly 75% to 80% variable renewables, backup power and storage costs rise, and the grid must be built out.",
+      "A high share of solar still needs storage and a grid that can balance variable power. Panels alone do not finish the job.",
     sources: [
       {
         label: "IRENA, Renewable Power Generation Costs in 2024",
@@ -135,13 +136,17 @@ export const MYTHS: MythCard[] = [
     id: "robots",
     myth: "Robots and AI only destroy jobs.",
     truth:
-      "Robots have hurt some workers. Acemoglu and Restrepo found that adding one robot per 1,000 workers lowered local jobs and wages.",
+      "Robots have hurt some workers. Acemoglu and Restrepo found that adding one robot per 1,000 workers lowered local jobs and wages. The same line of research also shows the other half: when technology creates new tasks, it puts people back to work, so the outcome is not only loss.",
     concern:
       "The outcome depends on new tasks, training, and whether gains are shared. That is why the simulator has a floor slider.",
     sources: [
       {
         label: "Acemoglu and Restrepo, Robots and Jobs (NBER)",
         href: "https://www.nber.org/papers/w23285",
+      },
+      {
+        label: "Acemoglu and Restrepo, Automation and New Tasks (NBER)",
+        href: "https://www.nber.org/papers/w25684",
       },
     ],
   },
@@ -162,7 +167,7 @@ export const MYTHS: MythCard[] = [
     id: "orbital",
     myth: "Space and orbital data centers are pure sci-fi.",
     truth:
-      "Small computing satellites are already flying, including Starcloud-1 (Nov 2025) and Google's first Suncatcher prototype (Oct 2026). About 32 computing satellites were counted by Nov 2026.",
+      "Small computing satellites are already flying, including Starcloud-1 (Nov 2025) and Google's first Suncatcher prototype (Oct 2026).",
     concern:
       "Large orbital data centers are still plans. They need much cheaper launch and new ways to shed heat.",
     sources: [

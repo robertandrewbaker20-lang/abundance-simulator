@@ -60,7 +60,7 @@ npm run build
 npm run test:e2e
 ```
 
-The end-to-end script expects a production build, then starts `next start`.
+`npm run build` writes a static site in `out/`. The end-to-end script serves that folder.
 
 ## Tune the model
 

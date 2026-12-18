@@ -120,19 +120,30 @@ describe("slider sweep", () => {
   });
 });
 
+function mulberry32(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 describe("monotonic score", () => {
   it("never falls when the floor or the buildout rises", () => {
+    const random = mulberry32(20261218);
     let checks = 0;
     let drops = 0;
     while (checks < 6000) {
       const base: Settings = {
-        solar: 20 + Math.floor(Math.random() * 71),
-        robots: 10 + Math.floor(Math.random() * 81),
-        floor: Math.floor(Math.random() * 2501),
+        solar: 20 + Math.floor(random() * 71),
+        robots: 10 + Math.floor(random() * 81),
+        floor: Math.floor(random() * 2501),
         floorType: "mix",
-        buildout: Math.floor(Math.random() * 101),
-        investment: 1 + Math.random() * 7,
-        workweek: 24 + Math.floor(Math.random() * 17),
+        buildout: Math.floor(random() * 101),
+        investment: 1 + random() * 7,
+        workweek: 24 + Math.floor(random() * 17),
       };
       const start = compute(base).score;
       if (base.floor < 2500) {
@@ -188,6 +199,12 @@ describe("sanitize", () => {
     expect(compute(cleaned).score).toBe(80);
   });
 
+  it("snaps off-step query values onto the slider", () => {
+    const cleaned = sanitize({ floor: 17, investment: 1.1000000000000001 });
+    expect(cleaned.floor).toBe(0);
+    expect(cleaned.investment).toBe(1.1);
+  });
+
   it("replaces a missing input with the present day", () => {
     expect(sanitize(undefined)).toEqual(PRESENT_SETTINGS);
     expect(sanitize(null)).toEqual(PRESENT_SETTINGS);
@@ -215,5 +232,11 @@ describe("warning rules", () => {
 
     const funding = compute({ ...PRESENT_SETTINGS, floor: 2500, investment: 8, floorType: "cash" });
     expect(funding.warnings.map((warning) => warning.id)).toContain("funding");
+
+    const todayCash = compute({ ...PRESENT_SETTINGS, floor: 750, floorType: "cash" });
+    expect(todayCash.warnings.map((warning) => warning.id)).toContain("housing");
+
+    const justAbove = compute({ ...PRESENT_SETTINGS, buildout: 31, floor: 750, floorType: "cash" });
+    expect(justAbove.warnings.map((warning) => warning.id)).not.toContain("housing");
   });
 });

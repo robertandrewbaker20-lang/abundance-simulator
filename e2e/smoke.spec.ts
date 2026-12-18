@@ -71,12 +71,49 @@ test("myth-busters shows six cards and learn the basics opens", async ({ page })
   await expect(learn.getByRole("heading", { name: "Glossary" })).toBeVisible();
 });
 
+test("guided reload keeps the choice pressed and the next step enabled", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start the 2035 Decisions" }).click();
+  await page.getByRole("button", { name: "Bold Abundance" }).click();
+  await expect(page.getByRole("button", { name: "Next decision" })).toBeEnabled();
+  await expect.poll(() => page.url()).toContain("solar=80");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Bold Abundance" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Next decision" })).toBeEnabled();
+});
+
+test("view changes move focus to the new heading", async ({ page }) => {
+  await page.goto("/");
+  expect(new URL(page.url()).search).toBe("");
+  await page.getByRole("button", { name: "Start the 2035 Decisions" }).click();
+  await expect(page.getByRole("heading", { name: "Solar & Batteries Share" })).toBeFocused();
+  await page.getByRole("button", { name: "Bold Abundance" }).click();
+  await page.getByRole("button", { name: "Next decision" }).click();
+  await expect(page.getByRole("heading", { name: "Robot & AI Adoption" })).toBeFocused();
+});
+
+test("a shared link keeps unknown params and the hash", async ({ page }) => {
+  await page.goto("/?utm_source=newsletter#notes");
+  expect(new URL(page.url()).searchParams.get("utm_source")).toBe("newsletter");
+  await page.getByRole("button", { name: "Jump straight to Free Play" }).click();
+  await expect(page.getByRole("heading", { name: "Move any lever" })).toBeVisible();
+  const url = new URL(page.url());
+  expect(url.searchParams.get("utm_source")).toBe("newsletter");
+  expect(url.hash).toBe("#notes");
+  expect(url.searchParams.get("view")).toBe("free");
+  await expect(page.getByText("Starting from Present Day 2026.")).toBeVisible();
+});
+
 test("phone width does not scroll sideways", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/");
   await expectNoHorizontalScroll(page);
   await page.getByRole("button", { name: "Start the 2035 Decisions" }).click();
   await expectNoHorizontalScroll(page);
+  const strip = await page.locator(".stage-visual").boundingBox();
+  expect(strip).not.toBeNull();
+  expect(strip!.height).toBeGreaterThan(780 * 0.28);
+  expect(strip!.height).toBeLessThan(780 * 0.36);
   await page.getByRole("button", { name: "Bold Abundance" }).click();
   await page.getByRole("button", { name: "Next decision" }).click();
   await expectNoHorizontalScroll(page);

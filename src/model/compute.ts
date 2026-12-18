@@ -20,6 +20,7 @@ import {
   COST,
   GROWTH,
   PRESENT_SETTINGS,
+  FLOOR_TYPES,
   SCORE,
   SLIDERS,
   WARNINGS,
@@ -56,8 +57,6 @@ export type ModelResult = {
   warnings: { id: WarningId; label: string; text: string }[];
 };
 
-const FLOOR_TYPES: FloorType[] = ["cash", "capability", "mix"];
-
 function sliderByKey(key: keyof Settings) {
   return SLIDERS.find((slider) => slider.key === key);
 }
@@ -72,6 +71,23 @@ function clampNumber(value: unknown, min: number, max: number, fallback: number)
   const numeric = asNumber(value);
   if (!Number.isFinite(numeric)) return fallback;
   return Math.min(max, Math.max(min, numeric));
+}
+
+function decimalPlaces(step: number): number {
+  const text = step.toString();
+  const point = text.indexOf(".");
+  return point === -1 ? 0 : text.length - point - 1;
+}
+
+/** Clamp, then snap to the slider step so a query value cannot drift off the control. */
+function snapToStep(
+  value: unknown,
+  slider: { min: number; max: number; step: number; present: number },
+): number {
+  const clamped = clampNumber(value, slider.min, slider.max, slider.present);
+  const steps = Math.round((clamped - slider.min) / slider.step);
+  const snapped = Number((slider.min + steps * slider.step).toFixed(decimalPlaces(slider.step)));
+  return Math.min(slider.max, Math.max(slider.min, snapped));
 }
 
 function unit(value: number, min: number, max: number): number {
@@ -97,19 +113,18 @@ export function sanitize(input: unknown): Settings {
   const workweek = sliderByKey("workweek")!;
 
   const rawType = source.floorType;
-  const floorType: FloorType =
-    typeof rawType === "string" && FLOOR_TYPES.includes(rawType as FloorType)
-      ? (rawType as FloorType)
-      : PRESENT_SETTINGS.floorType;
+  const floorType: FloorType = FLOOR_TYPES.some((type) => type.id === rawType)
+    ? (rawType as FloorType)
+    : PRESENT_SETTINGS.floorType;
 
   return {
-    solar: clampNumber(source.solar, solar.min, solar.max, solar.present),
-    robots: clampNumber(source.robots, robots.min, robots.max, robots.present),
-    floor: clampNumber(source.floor, floor.min, floor.max, floor.present),
+    solar: snapToStep(source.solar, solar),
+    robots: snapToStep(source.robots, robots),
+    floor: snapToStep(source.floor, floor),
     floorType,
-    buildout: clampNumber(source.buildout, buildout.min, buildout.max, buildout.present),
-    investment: clampNumber(source.investment, investment.min, investment.max, investment.present),
-    workweek: clampNumber(source.workweek, workweek.min, workweek.max, workweek.present),
+    buildout: snapToStep(source.buildout, buildout),
+    investment: snapToStep(source.investment, investment),
+    workweek: snapToStep(source.workweek, workweek),
   };
 }
 
@@ -220,7 +235,7 @@ export function compute(input: unknown): ModelResult {
   }
   const cashFloor = settings.floor * cashShare(settings.floorType);
   if (
-    settings.buildout < WARNINGS.housing.buildoutBelow &&
+    settings.buildout <= WARNINGS.housing.buildoutAtOrBelow &&
     cashFloor > WARNINGS.housing.cashFloorAbove
   ) {
     warnings.push(WARNINGS.housing);

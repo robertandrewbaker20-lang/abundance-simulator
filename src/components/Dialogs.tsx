@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, type MouseEvent, type RefObject } from "react";
 import { GLOSSARY, LEARN_MODULES, MYTHS } from "@/content/learn";
 
 export function LearnDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -6,7 +6,7 @@ export function LearnDialog({ open, onClose }: { open: boolean; onClose: () => v
   useDialog(ref, open);
 
   return (
-    <dialog ref={ref} className="sheet" aria-labelledby="learn-title" onClose={onClose}>
+    <dialog ref={ref} className="sheet" aria-labelledby="learn-title" onClose={onClose} onClick={closeOnBackdrop(onClose)}>
       <header className="sheet-head">
         <h2 id="learn-title">Learn the Basics</h2>
         <button type="button" className="btn secondary" onClick={onClose}>
@@ -46,7 +46,7 @@ export function MythDialog({ open, onClose }: { open: boolean; onClose: () => vo
   useDialog(ref, open);
 
   return (
-    <dialog ref={ref} className="sheet" aria-labelledby="myth-title" onClose={onClose}>
+    <dialog ref={ref} className="sheet" aria-labelledby="myth-title" onClose={onClose} onClick={closeOnBackdrop(onClose)}>
       <header className="sheet-head">
         <h2 id="myth-title">Myth-Busters</h2>
         <button type="button" className="btn secondary" onClick={onClose}>
@@ -87,6 +87,12 @@ export function MythDialog({ open, onClose }: { open: boolean; onClose: () => vo
       </div>
     </dialog>
   );
+}
+
+function closeOnBackdrop(onClose: () => void) {
+  return (event: MouseEvent<HTMLDialogElement>) => {
+    if (event.target === event.currentTarget) onClose();
+  };
 }
 
 function useDialog(ref: RefObject<HTMLDialogElement | null>, open: boolean) {

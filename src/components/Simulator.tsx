@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useSearchParams } from "next/navigation";
 import { Cityscape } from "@/components/Cityscape";
 import { LearnDialog, MythDialog } from "@/components/Dialogs";
 import { ResultsPanel } from "@/components/ResultsPanel";
@@ -14,44 +15,96 @@ import {
   SLIDERS,
   VIDEO_SRC,
   type ChoiceId,
+  type FloorType,
   type Settings,
+  type SliderKey,
 } from "@/model/config";
-import { compute } from "@/model/compute";
+import { compute, type ModelResult } from "@/model/compute";
 import { formatScore } from "@/lib/format";
+import {
+  parseShareParams,
+  pickedFromSettings,
+  serializeShareParams,
+  SHARE_QUERY_KEYS,
+  type ShareView,
+} from "@/lib/shareParams";
 
-type View = "hero" | "guided" | "free";
+type FreeEntry = "guided" | "present" | "shared";
 
-type Props = {
-  initialParams: Record<string, string | undefined>;
-};
-
-export function Simulator({ initialParams }: Props) {
-  const initial = useMemo(() => readParams(initialParams), [initialParams]);
-  const [view, setView] = useState<View>(initial.view);
+export function Simulator() {
+  const params = useSearchParams();
+  const initial = useMemo(() => parseShareParams(params), [params]);
+  const [view, setView] = useState<ShareView>(initial.view);
   const [step, setStep] = useState(initial.step);
   const [settings, setSettings] = useState<Settings>(initial.settings);
-  const [picked, setPicked] = useState<(ChoiceId | null)[]>(initial.picked);
+  const [picked, setPicked] = useState<(ChoiceId | null)[]>(() => pickedFromSettings(initial.settings));
+  const [freeEntry, setFreeEntry] = useState<FreeEntry>(initial.view === "free" ? "shared" : "present");
   const [menuOpen, setMenuOpen] = useState(false);
   const [learnOpen, setLearnOpen] = useState(false);
   const [mythOpen, setMythOpen] = useState(false);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const skipFocus = useRef(true);
+  const bandRef = useRef(initial.view === "hero" ? "" : compute(initial.settings).bandId);
+  const [announcement, setAnnouncement] = useState("");
 
   const result = useMemo(() => compute(settings), [settings]);
   const current = GUIDED[step] ?? GUIDED[0]!;
+  const unshared = result.warnings.some((warning) => warning.id === "unshared");
 
   useEffect(() => {
-    const params = new URLSearchParams();
-    params.set("solar", String(settings.solar));
-    params.set("robots", String(settings.robots));
-    params.set("floor", String(settings.floor));
-    params.set("type", settings.floorType);
-    params.set("buildout", String(settings.buildout));
-    params.set("invest", String(settings.investment));
-    params.set("week", String(settings.workweek));
-    params.set("view", view);
-    if (view === "guided") params.set("step", String(step + 1));
-    const next = `${window.location.pathname}?${params.toString()}`;
-    window.history.replaceState(null, "", next);
+    if (skipFocus.current) {
+      skipFocus.current = false;
+      return;
+    }
+    titleRef.current?.focus();
+  }, [view, step]);
+
+  useEffect(() => {
+    if (bandRef.current === result.bandId) return;
+    bandRef.current = result.bandId;
+    if (view === "hero") return;
+    setAnnouncement(`Abundance Score ${formatScore(result.score)}, ${result.bandName}`);
+  }, [result.bandId, result.bandName, result.score, view]);
+
+  useEffect(() => {
+    const currentParams = new URLSearchParams(window.location.search);
+    const hash = window.location.hash;
+    if (view === "hero") {
+      const hadShare = SHARE_QUERY_KEYS.some((key) => currentParams.has(key));
+      if (!hadShare) return;
+      for (const key of SHARE_QUERY_KEYS) currentParams.delete(key);
+      const query = currentParams.toString();
+      window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}${hash}`);
+      return;
+    }
+    const next = serializeShareParams(currentParams, { view, step, settings });
+    const url = `${window.location.pathname}?${next.toString()}${hash}`;
+    if (`${window.location.pathname}${window.location.search}${hash}` !== url) {
+      window.history.replaceState(null, "", url);
+    }
   }, [settings, view, step]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+    function onPointer(event: PointerEvent) {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      const menu = document.getElementById("site-menu");
+      const button = document.querySelector(".menu-button");
+      if (menu?.contains(target) || button?.contains(target)) return;
+      setMenuOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [menuOpen]);
 
   function startGuided() {
     setSettings(GUIDED_START);
@@ -63,6 +116,7 @@ export function Simulator({ initialParams }: Props) {
 
   function jumpToFreePlay() {
     setSettings(PRESENT_SETTINGS);
+    setFreeEntry("present");
     setView("free");
     setMenuOpen(false);
   }
@@ -79,6 +133,7 @@ export function Simulator({ initialParams }: Props) {
   function goNext() {
     if (!picked[step]) return;
     if (step >= GUIDED.length - 1) {
+      setFreeEntry("guided");
       setView("free");
       return;
     }
@@ -93,14 +148,25 @@ export function Simulator({ initialParams }: Props) {
     setStep((value) => value - 1);
   }
 
-  function applyPreset(settingsNext: Settings) {
-    setSettings(settingsNext);
+  async function copyShareLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopyState("copied");
+    } catch {
+      setCopyState("failed");
+    }
+    window.setTimeout(() => setCopyState("idle"), 2000);
   }
 
-  const live = `Abundance Score ${formatScore(result.score)}, ${result.bandName}`;
+  const freeCopy =
+    freeEntry === "guided"
+      ? "Your guided choices are already here. Presets jump to a whole future at once."
+      : sameSettings(settings, PRESENT_SETTINGS)
+        ? "Starting from Present Day 2026. Move any lever or pick a preset."
+        : "Move any lever, or pick a preset to jump to a whole future at once.";
 
   return (
-    <div className={`app view-${view}`} data-band={result.bandId}>
+    <div className={`app view-${view}`} data-band={view === "hero" ? "present" : result.bandId}>
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -138,151 +204,140 @@ export function Simulator({ initialParams }: Props) {
       </header>
 
       <div className="sr-only" aria-live="polite">
-        {view === "hero" ? "" : live}
+        {announcement}
       </div>
 
       <main id="main">
         {view === "hero" ? (
-          <Hero onStart={startGuided} onFree={jumpToFreePlay} />
-        ) : null}
-
-        {view !== "hero" ? (
-          <Cityscape morph={result.morph} />
-        ) : null}
-
-        {view === "guided" ? (
-          <section className="decision" aria-labelledby="decision-title">
-            <p className="eyebrow">
-              Decision {step + 1} of {GUIDED.length}
-            </p>
-            <h1 id="decision-title">{current.lever}</h1>
-            <p className="sentence">{current.sentence}</p>
-            <div className="choices" role="group" aria-label={current.lever}>
-              {current.choices.map((choice) => (
-                <button
-                  key={choice.id}
-                  type="button"
-                  className="choice"
-                  aria-pressed={picked[step] === choice.id}
-                  onClick={() => choose(choice.id, choice.value)}
-                >
-                  <span className="choice-label">{choice.label}</span>
-                  <span className="choice-value">{formatChoice(current.field, choice.value)}</span>
-                  <span className="choice-detail">{choice.detail}</span>
-                </button>
-              ))}
+          <Hero titleRef={titleRef} onStart={startGuided} onFree={jumpToFreePlay} />
+        ) : (
+          <div className="stage">
+            <div className="stage-visual">
+              <Cityscape
+                morph={result.morph}
+                solar={settings.solar}
+                robots={settings.robots}
+                buildout={settings.buildout}
+                investment={settings.investment}
+                workweek={settings.workweek}
+              />
+              <ScoreBadge result={result} />
             </div>
-            {current.field === "floor" ? (
-              <fieldset className="floor-type">
-                <legend>Floor type</legend>
-                {FLOOR_TYPES.map((type) => (
-                  <label key={type.id}>
-                    <input
-                      type="radio"
+            <div className="stage-controls">
+              {view === "guided" ? (
+                <section className="decision" aria-labelledby="decision-title">
+                  <p className="eyebrow">
+                    Decision {step + 1} of {GUIDED.length}
+                  </p>
+                  <h1 id="decision-title" tabIndex={-1} ref={titleRef}>
+                    {current.lever}
+                  </h1>
+                  <p className="sentence">{current.sentence}</p>
+                  <div className="choices" role="group" aria-label={current.lever}>
+                    {current.choices.map((choice) => (
+                      <button
+                        key={choice.id}
+                        type="button"
+                        className="choice"
+                        aria-pressed={picked[step] === choice.id}
+                        onClick={() => choose(choice.id, choice.value)}
+                      >
+                        <span className="choice-label">{choice.label}</span>
+                        <span className="choice-value">{formatChoice(current.field, choice.value)}</span>
+                        <span className="choice-detail">{choice.detail}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {step < 3 && unshared ? (
+                    <p className="context-note">
+                      No income floor yet — Decision 4 decides whether automation&apos;s gains are shared.
+                    </p>
+                  ) : null}
+                  {current.field === "floor" ? (
+                    <FloorTypeField
                       name="floorType"
-                      value={type.id}
-                      checked={settings.floorType === type.id}
-                      onChange={() =>
-                        setSettings((currentSettings) => ({
-                          ...currentSettings,
-                          floorType: type.id,
-                        }))
-                      }
+                      value={settings.floorType}
+                      onChange={(floorType) => setSettings((currentSettings) => ({ ...currentSettings, floorType }))}
                     />
-                    <span>
-                      <strong>{type.label}</strong>
-                      <small>{type.hint}</small>
-                    </span>
-                  </label>
-                ))}
-              </fieldset>
-            ) : null}
-            <div className="decision-nav">
-              <button type="button" className="btn secondary" onClick={goBack}>
-                Back
-              </button>
-              <button type="button" className="btn primary" onClick={goNext} disabled={!picked[step]}>
-                {step === GUIDED.length - 1 ? "Open Free Play" : "Next decision"}
-              </button>
-            </div>
-          </section>
-        ) : null}
-
-        {view === "free" ? (
-          <section className="sandbox" aria-labelledby="free-title">
-            <p className="eyebrow">Free Play</p>
-            <h1 id="free-title">Move any lever</h1>
-            <p className="sentence">
-              Your guided choices are already here. Presets jump to a whole future at once.
-            </p>
-            <div className="presets" role="group" aria-label="Presets">
-              {PRESETS.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  className="preset"
-                  aria-pressed={sameSettings(settings, preset.settings)}
-                  onClick={() => applyPreset(preset.settings)}
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-            <div className="sliders">
-              {SLIDERS.map((slider) => (
-                <label key={slider.key} className="slider">
-                  <span className="slider-top">
-                    <span>{slider.label}</span>
-                    <strong>{slider.format(settings[slider.key])}</strong>
-                  </span>
-                  <input
-                    type="range"
-                    min={slider.min}
-                    max={slider.max}
-                    step={slider.step}
-                    value={settings[slider.key]}
-                    aria-valuetext={`${slider.format(settings[slider.key])} ${slider.unit}`}
-                    onChange={(event) => {
-                      const value = Number(event.target.value);
-                      setSettings((currentSettings) => ({
-                        ...currentSettings,
-                        [slider.key]: value,
-                      }));
-                    }}
-                  />
-                  <small>
-                    {slider.unit}. Today: {slider.format(slider.present)}.
-                  </small>
-                </label>
-              ))}
-            </div>
-            <fieldset className="floor-type">
-              <legend>Floor type</legend>
-              {FLOOR_TYPES.map((type) => (
-                <label key={type.id}>
-                  <input
-                    type="radio"
+                  ) : null}
+                  <div className="decision-nav">
+                    <button type="button" className="btn secondary" onClick={goBack}>
+                      Back
+                    </button>
+                    <button type="button" className="btn primary" onClick={goNext} disabled={!picked[step]}>
+                      {step === GUIDED.length - 1 ? "Open Free Play" : "Next decision"}
+                    </button>
+                  </div>
+                </section>
+              ) : (
+                <section className="sandbox" aria-labelledby="free-title">
+                  <p className="eyebrow">Free Play</p>
+                  <h1 id="free-title" tabIndex={-1} ref={titleRef}>
+                    Move any lever
+                  </h1>
+                  <p className="sentence">{freeCopy}</p>
+                  <div className="presets" role="group" aria-label="Presets">
+                    {PRESETS.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        className="preset"
+                        aria-pressed={sameSettings(settings, preset.settings)}
+                        onClick={() => setSettings(preset.settings)}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="sliders">
+                    {SLIDERS.map((slider) => (
+                      <label
+                        key={slider.key}
+                        className={slider.key === "floor" && unshared ? "slider slider-alert" : "slider"}
+                      >
+                        <span className="slider-top">
+                          <span>{slider.label}</span>
+                          <strong>{slider.format(settings[slider.key])}</strong>
+                        </span>
+                        <input
+                          type="range"
+                          min={slider.min}
+                          max={slider.max}
+                          step={slider.step}
+                          value={settings[slider.key]}
+                          aria-valuetext={`${slider.format(settings[slider.key])} ${slider.unit}`}
+                          onChange={(event) => {
+                            const value = Number(event.target.value);
+                            setSettings((currentSettings) => ({
+                              ...currentSettings,
+                              [slider.key]: value,
+                            }));
+                          }}
+                        />
+                        <small>
+                          {slider.unit}. Today: {slider.format(slider.present)}.
+                        </small>
+                      </label>
+                    ))}
+                  </div>
+                  <FloorTypeField
                     name="freeFloorType"
-                    value={type.id}
-                    checked={settings.floorType === type.id}
-                    onChange={() =>
-                      setSettings((currentSettings) => ({
-                        ...currentSettings,
-                        floorType: type.id,
-                      }))
-                    }
+                    value={settings.floorType}
+                    onChange={(floorType) => setSettings((currentSettings) => ({ ...currentSettings, floorType }))}
                   />
-                  <span>
-                    <strong>{type.label}</strong>
-                    <small>{type.hint}</small>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
-          </section>
-        ) : null}
-
-        {view !== "hero" ? <ResultsPanel result={result} /> : null}
+                  <div className="share-row">
+                    <button type="button" className="btn secondary" onClick={copyShareLink}>
+                      Copy share link
+                    </button>
+                    {copyState === "copied" ? <p role="status">Link copied</p> : null}
+                    {copyState === "failed" ? <p role="status">Copy the address bar instead.</p> : null}
+                  </div>
+                </section>
+              )}
+              <ResultsPanel result={result} />
+            </div>
+          </div>
+        )}
       </main>
 
       <footer className="badge-bar">
@@ -295,12 +350,22 @@ export function Simulator({ initialParams }: Props) {
   );
 }
 
-function Hero({ onStart, onFree }: { onStart: () => void; onFree: () => void }) {
+function Hero({
+  titleRef,
+  onStart,
+  onFree,
+}: {
+  titleRef: RefObject<HTMLHeadingElement | null>;
+  onStart: () => void;
+  onFree: () => void;
+}) {
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-frame">
         <p className="eyebrow">2035, if we choose it</p>
-        <h1 id="hero-title">Abundance Simulator</h1>
+        <h1 id="hero-title" tabIndex={-1} ref={titleRef}>
+          Abundance Simulator
+        </h1>
         <p className="lede">
           An interactive picture of a future with abundant AI, solar, batteries, autonomous vehicles,
           robots, and orbital data centers. The city changes as you decide whether the gains are shared
@@ -324,7 +389,58 @@ function Hero({ onStart, onFree }: { onStart: () => void; onFree: () => void }) 
   );
 }
 
-function formatChoice(field: Settings[keyof Settings] extends never ? never : string, value: number): string {
+function ScoreBadge({ result }: { result: ModelResult }) {
+  return (
+    <div className="score-badge">
+      <p className="eyebrow">Abundance Score</p>
+      <p>
+        <strong>{formatScore(result.score)}</strong> {result.bandName}
+      </p>
+      {result.warnings.length > 0 ? (
+        <div className="badge-pills">
+          {result.warnings.map((warning) => (
+            <span key={warning.id} className="pill">
+              {warning.label}
+            </span>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function FloorTypeField({
+  name,
+  value,
+  onChange,
+}: {
+  name: string;
+  value: FloorType;
+  onChange: (next: FloorType) => void;
+}) {
+  return (
+    <fieldset className="floor-type">
+      <legend>Floor type</legend>
+      {FLOOR_TYPES.map((type) => (
+        <label key={type.id}>
+          <input
+            type="radio"
+            name={name}
+            value={type.id}
+            checked={value === type.id}
+            onChange={() => onChange(type.id)}
+          />
+          <span>
+            <strong>{type.label}</strong>
+            <small>{type.hint}</small>
+          </span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+function formatChoice(field: SliderKey, value: number): string {
   const slider = SLIDERS.find((item) => item.key === field);
   return slider ? slider.format(value) : String(value);
 }
@@ -339,34 +455,4 @@ function sameSettings(a: Settings, b: Settings): boolean {
     a.investment === b.investment &&
     a.workweek === b.workweek
   );
-}
-
-function readParams(params: Record<string, string | undefined>): {
-  view: View;
-  step: number;
-  settings: Settings;
-  picked: (ChoiceId | null)[];
-} {
-  const hasAny = ["solar", "robots", "floor", "type", "buildout", "invest", "week", "view"].some(
-    (key) => params[key] !== undefined,
-  );
-  const view: View = params.view === "guided" || params.view === "free" ? params.view : "hero";
-  const stepNumber = Number(params.step ?? "1");
-  const step = Number.isFinite(stepNumber) ? Math.min(GUIDED.length - 1, Math.max(0, stepNumber - 1)) : 0;
-  if (!hasAny) {
-    return { view: "hero", step: 0, settings: PRESENT_SETTINGS, picked: GUIDED.map(() => null) };
-  }
-  const settings = {
-    ...PRESENT_SETTINGS,
-    ...compute({
-      solar: params.solar,
-      robots: params.robots,
-      floor: params.floor,
-      floorType: params.type,
-      buildout: params.buildout,
-      investment: params.invest,
-      workweek: params.week,
-    }).input,
-  };
-  return { view, step, settings, picked: GUIDED.map(() => null) };
 }

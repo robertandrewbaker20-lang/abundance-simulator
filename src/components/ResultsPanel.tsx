@@ -1,4 +1,4 @@
-import { BANDS, DISCLOSURE, type BandId } from "@/model/config";
+import { BANDS, DISCLOSURE } from "@/model/config";
 import type { ModelResult } from "@/model/compute";
 import { formatAnnual, formatMoney, formatScore } from "@/lib/format";
 
@@ -20,6 +20,7 @@ export function ResultsPanel({ result }: { result: ModelResult }) {
           max={120}
           display={result.costOfBasics.toFixed(1)}
           hint="Index, about 100 today. Lower is better."
+          invert
         />
         <Meter
           label="Household Income & Capability Floor"
@@ -48,7 +49,7 @@ export function ResultsPanel({ result }: { result: ModelResult }) {
       </div>
 
       <article className="day-card" aria-labelledby="day-heading">
-        <h3 id="day-heading">A day in the life</h3>
+        <h2 id="day-heading">A day in the life</h2>
         {band.sentences.map((sentence) => (
           <p key={sentence}>{sentence}</p>
         ))}
@@ -70,7 +71,7 @@ export function ResultsPanel({ result }: { result: ModelResult }) {
       </div>
 
       <div className="funding">
-        <h3>How it&apos;s paid for</h3>
+        <h2>How it&apos;s paid for</h2>
         <p className="quiet">Year 10, constant 2026 dollars.</p>
         <dl>
           <div>
@@ -83,11 +84,11 @@ export function ResultsPanel({ result }: { result: ModelResult }) {
           </div>
           <div>
             <dt>Growth dividend</dt>
-            <dd>{formatMoney(result.funding.growthDividend)}</dd>
+            <dd>{dividendLabel(result.funding.growthDividend)}</dd>
           </div>
           <div>
             <dt>Remaining gap</dt>
-            <dd>{formatMoney(result.funding.gap)}</dd>
+            <dd>{gapLabel(result.funding.gap, result.funding.gapShareOfGdp)}</dd>
           </div>
         </dl>
       </div>
@@ -104,6 +105,7 @@ function Meter({
   max,
   display,
   hint,
+  invert = false,
 }: {
   label: string;
   value: number;
@@ -111,9 +113,11 @@ function Meter({
   max: number;
   display: string;
   hint: string;
+  invert?: boolean;
 }) {
   const span = max - min;
-  const pct = span <= 0 ? 0 : Math.min(100, Math.max(0, ((value - min) / span) * 100));
+  const raw = span <= 0 ? 0 : Math.min(100, Math.max(0, ((value - min) / span) * 100));
+  const pct = invert ? 100 - raw : raw;
   return (
     <div className="meter">
       <div className="meter-top">
@@ -136,6 +140,13 @@ function Meter({
   );
 }
 
-export function bandLabel(id: BandId): string {
-  return BANDS.find((band) => band.id === id)?.name ?? "";
+function gapLabel(gap: number, share: number): string {
+  const pct = `${(Math.abs(share) * 100).toFixed(1)}% of Year-10 GDP`;
+  if (gap < 0) return `Surplus (${pct})`;
+  return `${formatMoney(gap)} (${pct})`;
+}
+
+function dividendLabel(value: number): string {
+  if (value < 0) return `Below the baseline path by ${formatMoney(Math.abs(value))}`;
+  return formatMoney(value);
 }

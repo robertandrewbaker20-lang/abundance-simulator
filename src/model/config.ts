@@ -427,7 +427,8 @@ export const WARNINGS = {
   },
   housing: {
     id: "housing",
-    buildoutBelow: 30,
+    /** Inclusive. Today's buildout of 30 still warns when a large cash floor pushes rents. */
+    buildoutAtOrBelow: 30,
     cashFloorAbove: 500,
     label: "Housing inflation",
     text: "A cash floor is bidding for homes faster than we are building them.",

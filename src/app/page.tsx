@@ -1,14 +1,10 @@
+import { Suspense } from "react";
 import { Simulator } from "@/components/Simulator";
 
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const raw = await searchParams;
-  const initialParams: Record<string, string | undefined> = {};
-  for (const [key, value] of Object.entries(raw)) {
-    initialParams[key] = Array.isArray(value) ? value[0] : value;
-  }
-  return <Simulator initialParams={initialParams} />;
+export default function Page() {
+  return (
+    <Suspense fallback={<p className="sr-only">Loading the simulator</p>}>
+      <Simulator />
+    </Suspense>
+  );
 }
