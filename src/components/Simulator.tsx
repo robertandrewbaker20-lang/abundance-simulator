@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
 import { Cityscape } from "@/components/Cityscape";
 import { LearnDialog, MythDialog } from "@/components/Dialogs";
+import { Hero } from "@/components/Hero";
 import { ResultsPanel } from "@/components/ResultsPanel";
 import {
   DISCLOSURE,
@@ -13,7 +14,6 @@ import {
   PRESETS,
   PRESENT_SETTINGS,
   SLIDERS,
-  VIDEO_SRC,
   type ChoiceId,
   type FloorType,
   type Settings,
@@ -21,13 +21,7 @@ import {
 } from "@/model/config";
 import { compute, type ModelResult } from "@/model/compute";
 import { formatScore } from "@/lib/format";
-import {
-  parseShareParams,
-  pickedFromSettings,
-  serializeShareParams,
-  SHARE_QUERY_KEYS,
-  type ShareView,
-} from "@/lib/shareParams";
+import { parseShareParams, serializeShareParams, SHARE_QUERY_KEYS, type ShareView } from "@/lib/shareParams";
 
 type FreeEntry = "guided" | "present" | "shared";
 
@@ -37,13 +31,15 @@ export function Simulator() {
   const [view, setView] = useState<ShareView>(initial.view);
   const [step, setStep] = useState(initial.step);
   const [settings, setSettings] = useState<Settings>(initial.settings);
-  const [picked, setPicked] = useState<(ChoiceId | null)[]>(() => pickedFromSettings(initial.settings));
+  const [picked, setPicked] = useState<(ChoiceId | null)[]>(initial.picked);
   const [freeEntry, setFreeEntry] = useState<FreeEntry>(initial.view === "free" ? "shared" : "present");
   const [menuOpen, setMenuOpen] = useState(false);
   const [learnOpen, setLearnOpen] = useState(false);
   const [mythOpen, setMythOpen] = useState(false);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const dialogOpenerRef = useRef<HTMLButtonElement | null>(null);
+  const dialogWasOpen = useRef(false);
   const skipFocus = useRef(true);
   const bandRef = useRef(initial.view === "hero" ? "" : compute(initial.settings).bandId);
   const [announcement, setAnnouncement] = useState("");
@@ -78,12 +74,12 @@ export function Simulator() {
       window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}${hash}`);
       return;
     }
-    const next = serializeShareParams(currentParams, { view, step, settings });
+    const next = serializeShareParams(currentParams, { view, step, settings, picked });
     const url = `${window.location.pathname}?${next.toString()}${hash}`;
     if (`${window.location.pathname}${window.location.search}${hash}` !== url) {
       window.history.replaceState(null, "", url);
     }
-  }, [settings, view, step]);
+  }, [settings, view, step, picked]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -105,6 +101,25 @@ export function Simulator() {
       document.removeEventListener("pointerdown", onPointer);
     };
   }, [menuOpen]);
+
+  useEffect(() => {
+    const open = learnOpen || mythOpen;
+    if (dialogWasOpen.current && !open) {
+      const mobile = window.matchMedia("(max-width: 720px)").matches;
+      const target = mobile
+        ? document.querySelector<HTMLButtonElement>(".menu-button")
+        : dialogOpenerRef.current;
+      target?.focus();
+    }
+    dialogWasOpen.current = open;
+  }, [learnOpen, mythOpen]);
+
+  function openDialog(kind: "learn" | "myth", button: HTMLButtonElement) {
+    dialogOpenerRef.current = button;
+    if (kind === "learn") setLearnOpen(true);
+    else setMythOpen(true);
+    setMenuOpen(false);
+  }
 
   function startGuided() {
     setSettings(GUIDED_START);
@@ -182,22 +197,10 @@ export function Simulator() {
           Menu
         </button>
         <nav id="site-menu" className={menuOpen ? "site-menu open" : "site-menu"} aria-label="Sections">
-          <button
-            type="button"
-            onClick={() => {
-              setLearnOpen(true);
-              setMenuOpen(false);
-            }}
-          >
+          <button type="button" onClick={(event) => openDialog("learn", event.currentTarget)}>
             Learn the Basics
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMythOpen(true);
-              setMenuOpen(false);
-            }}
-          >
+          <button type="button" onClick={(event) => openDialog("myth", event.currentTarget)}>
             Myth-Busters
           </button>
         </nav>
@@ -215,11 +218,13 @@ export function Simulator() {
             <div className="stage-visual">
               <Cityscape
                 morph={result.morph}
+                bandId={result.bandId}
                 solar={settings.solar}
                 robots={settings.robots}
                 buildout={settings.buildout}
                 investment={settings.investment}
                 workweek={settings.workweek}
+                floor={settings.floor}
               />
               <ScoreBadge result={result} />
             </div>
@@ -351,44 +356,6 @@ export function Simulator() {
       <LearnDialog open={learnOpen} onClose={() => setLearnOpen(false)} />
       <MythDialog open={mythOpen} onClose={() => setMythOpen(false)} />
     </div>
-  );
-}
-
-function Hero({
-  titleRef,
-  onStart,
-  onFree,
-}: {
-  titleRef: RefObject<HTMLHeadingElement | null>;
-  onStart: () => void;
-  onFree: () => void;
-}) {
-  return (
-    <section className="hero" aria-labelledby="hero-title">
-      <div className="hero-frame">
-        <p className="eyebrow">2035 INTERACTIVE MODEL</p>
-        <h1 id="hero-title" tabIndex={-1} ref={titleRef}>
-          Abundance Simulator
-        </h1>
-        <p className="lede">
-          Choose how far to push solar, robots, and a shared floor.
-          The city shows what that future looks like.
-        </p>
-        {VIDEO_SRC ? (
-          <video className="hero-video" controls src={VIDEO_SRC}>
-            <track kind="captions" />
-          </video>
-        ) : null}
-        <div className="hero-actions">
-          <button type="button" className="btn primary" onClick={onStart}>
-            Start the 2035 Decisions
-          </button>
-          <button type="button" className="btn secondary" onClick={onFree}>
-            Jump straight to Free Play
-          </button>
-        </div>
-      </div>
-    </section>
   );
 }
 

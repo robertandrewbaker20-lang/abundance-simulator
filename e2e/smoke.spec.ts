@@ -112,8 +112,8 @@ test("phone width does not scroll sideways", async ({ page }) => {
   await expectNoHorizontalScroll(page);
   const strip = await page.locator(".stage-visual").boundingBox();
   expect(strip).not.toBeNull();
-  expect(strip!.height).toBeGreaterThan(780 * 0.28);
-  expect(strip!.height).toBeLessThan(780 * 0.36);
+  expect(strip!.height).toBeGreaterThanOrEqual(176);
+  expect(strip!.height).toBeLessThanOrEqual(210);
   await page.getByRole("button", { name: "Bold Abundance" }).click();
   await page.getByRole("button", { name: "Next decision" }).click();
   await expectNoHorizontalScroll(page);
@@ -123,6 +123,71 @@ test("phone width does not scroll sideways", async ({ page }) => {
   await page.getByRole("button", { name: "Myth-Busters" }).click();
   await expect(page.locator(".myth-card")).toHaveCount(6);
   await expectNoHorizontalScroll(page);
+});
+
+test("guided reload on step 2 leaves next disabled until a choice", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start the 2035 Decisions" }).click();
+  await page.getByRole("button", { name: "Bold Abundance" }).click();
+  await page.getByRole("button", { name: "Next decision" }).click();
+  await expect(page.getByRole("heading", { name: "Robot & AI Adoption" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next decision" })).toBeDisabled();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Stagnate" })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("button", { name: "Next decision" })).toBeDisabled();
+  await page.getByRole("button", { name: "Balanced" }).click();
+  await expect(page.getByRole("button", { name: "Next decision" })).toBeEnabled();
+});
+
+test("a copied share link restores Golden Abundance", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Jump straight to Free Play" }).click();
+  await page.getByRole("button", { name: "Golden Abundance 2035" }).click();
+  await expect(page.getByRole("button", { name: "Golden Abundance 2035" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Copy share link" }).click();
+  await expect(page.getByText("Link copied")).toBeVisible();
+  const shared = await page.evaluate(() => navigator.clipboard.readText());
+  expect(shared).toContain("solar=85");
+  expect(shared).toContain("floor=2000");
+  await page.goto(shared);
+  await expect(page.getByRole("button", { name: "Golden Abundance 2035" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".score-badge strong")).toHaveText("+80");
+});
+
+test("myth-buster source links stay readable on the white cards", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Myth-Busters" }).click();
+  const link = page.getByRole("dialog", { name: "Myth-Busters" }).locator(".myth-card a").first();
+  await expect(link).toBeVisible();
+  const contrast = await link.evaluate((element) => {
+    const color = getComputedStyle(element).color;
+    const match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    if (!match) return 0;
+    const channel = (value: number) => {
+      const unit = value / 255;
+      return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4;
+    };
+    const foreground = 0.2126 * channel(Number(match[1])) + 0.7152 * channel(Number(match[2])) + 0.0722 * channel(Number(match[3]));
+    const white = 1;
+    const lighter = Math.max(foreground, white);
+    const darker = Math.min(foreground, white);
+    return { color, ratio: (lighter + 0.05) / (darker + 0.05) };
+  });
+  expect(contrast.color).toBe("rgb(29, 78, 216)");
+  expect(contrast.ratio).toBeGreaterThanOrEqual(4.5);
+});
+
+test("closing a phone dialog returns focus to the menu button", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("button", { name: "Learn the Basics" }).click();
+  const dialog = page.getByRole("dialog", { name: "Learn the Basics" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator(".menu-button")).toBeFocused();
 });
 
 async function expectNoHorizontalScroll(page: Page) {

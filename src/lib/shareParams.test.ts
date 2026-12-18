@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PRESENT_SETTINGS } from "@/model/config";
-import { parseShareParams, pickedFromSettings, serializeShareParams } from "./shareParams";
+import { parseShareParams, serializeShareParams } from "./shareParams";
 
 describe("share params", () => {
   it("parses a guided link and snaps slider steps", () => {
@@ -20,29 +20,48 @@ describe("share params", () => {
       view: "guided",
       step: 1,
       settings: { ...PRESENT_SETTINGS, solar: 80, floorType: "mix" },
+      picked: ["bold", null, null, null, null, null],
     });
     expect(next.get("utm_source")).toBe("newsletter");
     expect(next.get("view")).toBe("guided");
     expect(next.get("step")).toBe("2");
     expect(next.get("solar")).toBe("80");
     expect(next.get("invest")).toBe("1");
+    expect(next.get("picks")).toBe("b_____");
+    expect(next.get("type")).toBe("mix");
   });
 
   it("drops the step outside guided mode", () => {
-    const next = serializeShareParams(new URLSearchParams("step=3&utm_campaign=spring"), {
+    const next = serializeShareParams(new URLSearchParams("step=3&utm_campaign=spring&picks=b_____"), {
       view: "free",
       step: 2,
       settings: PRESENT_SETTINGS,
+      picked: ["bold", null, null, null, null, null],
     });
     expect(next.get("view")).toBe("free");
     expect(next.has("step")).toBe(false);
+    expect(next.has("picks")).toBe(false);
     expect(next.get("utm_campaign")).toBe("spring");
   });
 
-  it("marks a guided choice pressed when the lever matches", () => {
-    const picked = pickedFromSettings({ ...PRESENT_SETTINGS, solar: 80, robots: 75, floorType: "mix" });
-    expect(picked[0]).toBe("bold");
-    expect(picked[1]).toBe("bold");
-    expect(picked[2]).toBeNull();
+  it("keeps the current guided step unpicked unless picks says otherwise", () => {
+    const opened = parseShareParams(new URLSearchParams("view=guided&step=1"));
+    expect(opened.settings.floorType).toBe("mix");
+    expect(opened.picked.every((choice) => choice === null)).toBe(true);
+
+    const reloaded = parseShareParams(new URLSearchParams("view=guided&step=2"));
+    expect(reloaded.picked[0]).toBe("stagnate");
+    expect(reloaded.picked[1]).toBeNull();
+
+    const explicit = parseShareParams(new URLSearchParams("view=guided&step=2&solar=80&picks=b_____"));
+    expect(explicit.picked[0]).toBe("bold");
+    expect(explicit.picked[1]).toBeNull();
+    expect(explicit.settings.floorType).toBe("mix");
+  });
+
+  it("leaves free play on the present-day floor type when type is omitted", () => {
+    const parsed = parseShareParams(new URLSearchParams("view=free"));
+    expect(parsed.settings.floorType).toBe("cash");
+    expect(parsed.picked.every((choice) => choice === null)).toBe(true);
   });
 });

@@ -25,7 +25,7 @@ flowchart TD
 ```
 
 1. The hero is a full-bleed abundant city with a frosted welcome card. A short video slot stays empty until a source is configured, so it never shows a broken player.
-2. Starting the decisions fades in a 2026 city: gray-blue sky, ordinary traffic, power lines, mid-size buildings.
+2. Starting the decisions fades in the present-day photograph: the same spire skyline, elevated rail, and highway as the abundant city and the dystopia.
 3. Six guided choices set one lever at a time. Each choice updates the city and the gauges. Back is allowed. The floor step also chooses Cash, Capability, or Mix.
 4. Free Play unlocks all six sliders, the floor type, and five presets.
 5. The Abundance Score, from -100 to +100, sets a single CSS variable, `--morph = (score + 100) / 200`. The city crossfades between dystopia, the 2026 present, and abundance. Reduced motion switches without the animation.

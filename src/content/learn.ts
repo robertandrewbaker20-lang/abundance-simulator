@@ -107,7 +107,7 @@ export const MYTHS: MythCard[] = [
     id: "data-centers",
     myth: "Data centers ruin the grid and drain water.",
     truth:
-      "Demand is rising fast. The IEA says data center electricity use grew 17% in 2025 and is set to double by 2030. Tech companies signed about 40% of corporate renewable power deals in 2025, and onsite batteries can make data centers useful to the grid.",
+      "Demand is rising fast. The IEA says data center electricity use grew 17% in 2025 and is set to double by 2030. Tech companies signed about 40% of corporate renewable power deals in 2025, and onsite batteries could make data centers useful to the grid with the right incentives.",
     concern: "Grid connections, transformers, and local water and noise complaints.",
     placeholder:
       "Data-center water use — placeholder. This number will be filled in once primary sources are verified. Nothing is invented here.",

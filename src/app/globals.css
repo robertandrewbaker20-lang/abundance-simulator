@@ -6,9 +6,7 @@
   --accent: #60a5fa;
   --accent-2: #93c5fd;
   --ink-on-accent: #041018;
-  --line: rgba(186, 210, 230, 0.55);
   --panel: rgba(255, 255, 255, 0.04);
-  --glass: rgba(11, 17, 22, 0.72);
   --display: "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif;
   --sans: "Plus Jakarta Sans", "Segoe UI", sans-serif;
 }
@@ -67,7 +65,6 @@ p { margin: 0.35rem 0; }
   --accent: #10b981;
   --accent-2: #f59e0b;
   --ink-on-accent: #042016;
-  --line: rgba(110, 231, 183, 0.7);
 }
 
 .app[data-band="strained"],
@@ -76,7 +73,6 @@ p { margin: 0.35rem 0; }
   --accent: #f97316;
   --accent-2: #ef4444;
   --ink-on-accent: #1c0a04;
-  --line: rgba(253, 186, 116, 0.75);
 }
 
 .skip {
@@ -169,9 +165,24 @@ p { margin: 0.35rem 0; }
   display: grid;
   place-items: center;
   padding: 2.2rem 1rem 3.2rem;
-  background:
+  background-color: #0b1116;
+  background-image:
     linear-gradient(180deg, rgba(11, 17, 22, 0.28) 0%, rgba(11, 17, 22, 0.46) 38%, rgba(11, 17, 22, 0.78) 100%),
-    url("/city/city-abundance.jpg") center 45% / cover no-repeat;
+    url("/city/city-abundance.webp");
+  background-position: center, center 45%;
+  background-size: cover, cover;
+  background-repeat: no-repeat;
+}
+
+@supports (background-image: image-set(url("/city/city-abundance-768.webp") 1x)) {
+  .hero {
+    background-image:
+      linear-gradient(180deg, rgba(11, 17, 22, 0.28) 0%, rgba(11, 17, 22, 0.46) 38%, rgba(11, 17, 22, 0.78) 100%),
+      image-set(
+        url("/city/city-abundance-768.webp") 1x,
+        url("/city/city-abundance.webp") 2x
+      );
+  }
 }
 
 .hero-frame {
@@ -249,7 +260,7 @@ p { margin: 0.35rem 0; }
 
 .sentence { color: var(--muted); max-width: 42rem; }
 
-h1 { scroll-margin-top: calc(3.5rem + 29vh + 0.75rem); }
+h1 { scroll-margin-top: calc(3.5rem + 26vh + 0.75rem); }
 
 .stage { width: 100%; }
 
@@ -257,7 +268,9 @@ h1 { scroll-margin-top: calc(3.5rem + 29vh + 0.75rem); }
   position: sticky;
   top: 3.4rem;
   z-index: 6;
-  height: 29vh;
+  height: 26vh;
+  min-height: 176px;
+  max-height: 210px;
   overflow: hidden;
   background: #0b1116;
 }
@@ -267,11 +280,20 @@ h1 { scroll-margin-top: calc(3.5rem + 29vh + 0.75rem); }
 .layer {
   position: absolute;
   inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.layer img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 45%;
-  transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .layer-dy { opacity: 1; }
@@ -604,6 +626,11 @@ h1 { scroll-margin-top: calc(3.5rem + 29vh + 0.75rem); }
   background: linear-gradient(90deg, var(--accent), var(--accent-2));
 }
 
+.app[data-band="bright"] .meter-track span,
+.app[data-band="golden"] .meter-track span {
+  background: linear-gradient(90deg, #10b981, #2dd4bf);
+}
+
 .hint, .quiet { color: var(--muted); font-size: 0.9rem; }
 
 .day-card {
@@ -615,7 +642,8 @@ h1 { scroll-margin-top: calc(3.5rem + 29vh + 0.75rem); }
 }
 
 .warnings { margin-top: 0.9rem; }
-.warnings li { display: grid; gap: 0.25rem; }
+.warnings li { display: grid; gap: 0.25rem; justify-items: start; }
+.warnings .pill { justify-self: start; width: fit-content; }
 
 .funding { margin-top: 1rem; }
 .funding dl { margin: 0.4rem 0 0; display: grid; }
@@ -687,6 +715,8 @@ h1 { scroll-margin-top: calc(3.5rem + 29vh + 0.75rem); }
 }
 
 .sheet h2, .sheet h3 { color: #0f1720; margin: 0 0 0.4rem; font-family: var(--display); }
+.sheet a { color: #1d4ed8; }
+.sheet a:hover { color: #1e3a8a; }
 .sheet .lede, .sheet p { color: #1c2833; }
 .sheet .btn.secondary { color: #0f1720; border-color: #334155; }
 .sheet :focus-visible { outline-color: #0f172a; }
@@ -731,6 +761,8 @@ h1 { scroll-margin-top: calc(3.5rem + 29vh + 0.75rem); }
     position: sticky;
     top: 4.5rem;
     height: min(76vh, 820px);
+    min-height: 0;
+    max-height: none;
     border-radius: 20px;
     border: 1px solid rgba(255, 255, 255, 0.2);
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
@@ -770,6 +802,8 @@ h1 { scroll-margin-top: calc(3.5rem + 29vh + 0.75rem); }
     backdrop-filter: blur(16px);
   }
   .site-menu.open { display: flex; }
+  .score-badge .badge-pills { display: none; }
+  .milestone-hud li:nth-child(n + 3) { display: none; }
   .hero { padding: 1.2rem 0.75rem 2.4rem; }
   .hero-frame { padding: 1.45rem 1rem 1.2rem; border-radius: 20px; }
   .hero-actions, .decision-nav { flex-direction: column; }
