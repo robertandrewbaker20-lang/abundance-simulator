@@ -1,0 +1,454 @@
+/**
+ * Every tunable weight, range, threshold, preset, guided choice, band,
+ * and warning rule. The formulas in compute.ts read only this file.
+ *
+ * Growth, workweek, basket, funding, and the score weights follow the
+ * verified illustration model (spec section 9). Penalty sizes and the
+ * cost-of-basics drops are the calibration that reproduces the published
+ * scenario table. Change them here; do not scatter magic numbers.
+ */
+
+export type FloorType = "cash" | "capability" | "mix";
+
+export type Settings = {
+  solar: number;
+  robots: number;
+  floor: number;
+  floorType: FloorType;
+  buildout: number;
+  investment: number;
+  workweek: number;
+};
+
+export type SliderKey = Exclude<keyof Settings, "floorType">;
+
+export const FLOOR_TYPES: { id: FloorType; label: string; hint: string }[] = [
+  {
+    id: "cash",
+    label: "Cash (UBI)",
+    hint: "A cash floor. It can push rents when housing is scarce.",
+  },
+  {
+    id: "capability",
+    label: "Capability (UBC)",
+    hint: "Tools, skills, and services. This does not push rents up.",
+  },
+  {
+    id: "mix",
+    label: "Mix",
+    hint: "Half cash, half capability. The guided-mode default.",
+  },
+];
+
+export const SLIDERS: {
+  key: SliderKey;
+  label: string;
+  unit: string;
+  min: number;
+  max: number;
+  step: number;
+  present: number;
+  format: (value: number) => string;
+}[] = [
+  {
+    key: "solar",
+    label: "Solar & Batteries Share",
+    unit: "% of US electricity",
+    min: 20,
+    max: 90,
+    step: 1,
+    present: 20,
+    format: (value) => `${Math.round(value)}%`,
+  },
+  {
+    key: "robots",
+    label: "Robot & AI Adoption",
+    unit: "% of automatable tasks",
+    min: 10,
+    max: 90,
+    step: 1,
+    present: 10,
+    format: (value) => `${Math.round(value)}%`,
+  },
+  {
+    key: "floor",
+    label: "Income & Capability Floor",
+    unit: "per adult per month",
+    min: 0,
+    max: 2500,
+    step: 50,
+    present: 0,
+    format: (value) => `$${Math.round(value).toLocaleString("en-US")}/mo`,
+  },
+  {
+    key: "buildout",
+    label: "Housing & Grid Buildout",
+    unit: "buildout effort",
+    min: 0,
+    max: 100,
+    step: 1,
+    present: 30,
+    format: (value) => `${Math.round(value)}`,
+  },
+  {
+    key: "investment",
+    label: "Government R&D & Infrastructure",
+    unit: "% of GDP",
+    min: 1,
+    max: 8,
+    step: 0.1,
+    present: 1,
+    format: (value) => `${value.toFixed(1)}%`,
+  },
+  {
+    key: "workweek",
+    label: "Workweek Length",
+    unit: "hours per week",
+    min: 24,
+    max: 40,
+    step: 1,
+    present: 40,
+    format: (value) => `${Math.round(value)} hrs`,
+  },
+];
+
+export const PRESENT_SETTINGS: Settings = {
+  solar: 20,
+  robots: 10,
+  floor: 0,
+  floorType: "cash",
+  buildout: 30,
+  investment: 1,
+  workweek: 40,
+};
+
+/** Guided mode starts on today's sliders, with the floor type set to Mix. */
+export const GUIDED_START: Settings = {
+  ...PRESENT_SETTINGS,
+  floorType: "mix",
+};
+
+export type ChoiceId = "stagnate" | "balanced" | "bold";
+
+export const GUIDED: {
+  field: SliderKey;
+  lever: string;
+  sentence: string;
+  choices: { id: ChoiceId; label: string; value: number; detail: string }[];
+}[] = [
+  {
+    field: "solar",
+    lever: "Solar & Batteries Share",
+    sentence: "This sets how much of U.S. electricity comes from solar and batteries.",
+    choices: [
+      { id: "stagnate", label: "Stagnate", value: 20, detail: "Leave the grid mostly as it is." },
+      { id: "balanced", label: "Balanced", value: 50, detail: "Build until clean power is about half of electricity." },
+      { id: "bold", label: "Bold Abundance", value: 80, detail: "Make solar and batteries the backbone of the grid." },
+    ],
+  },
+  {
+    field: "robots",
+    lever: "Robot & AI Adoption",
+    sentence: "This sets how much automatable work is done by robots and AI.",
+    choices: [
+      { id: "stagnate", label: "Stagnate", value: 10, detail: "Keep automation near today's pace." },
+      { id: "balanced", label: "Balanced", value: 45, detail: "Let robots take on a large share of automatable tasks." },
+      { id: "bold", label: "Bold Abundance", value: 75, detail: "Deploy robots and AI across most work machines can do." },
+    ],
+  },
+  {
+    field: "buildout",
+    lever: "Housing & Grid Buildout",
+    sentence: "This sets whether we actually build homes and grid capacity.",
+    choices: [
+      { id: "stagnate", label: "Stagnate", value: 10, detail: "Build little new housing or grid capacity." },
+      { id: "balanced", label: "Balanced", value: 50, detail: "Build enough to ease today's bottlenecks." },
+      { id: "bold", label: "Bold Abundance", value: 85, detail: "Build housing and the grid as if abundance depended on it." },
+    ],
+  },
+  {
+    field: "floor",
+    lever: "Income & Capability Floor",
+    sentence: "This sets the monthly income and capability floor for every adult.",
+    choices: [
+      { id: "stagnate", label: "Stagnate", value: 0, detail: "Share none of the gains as a floor." },
+      { id: "balanced", label: "Balanced", value: 750, detail: "A modest monthly floor for every adult." },
+      { id: "bold", label: "Bold Abundance", value: 2000, detail: "A strong floor, still far short of a luxury income." },
+    ],
+  },
+  {
+    field: "investment",
+    lever: "Government R&D & Infrastructure",
+    sentence: "This sets public research and infrastructure as a share of GDP.",
+    choices: [
+      { id: "stagnate", label: "Stagnate", value: 1, detail: "Keep public R&D and infrastructure near today's share." },
+      { id: "balanced", label: "Balanced", value: 3, detail: "Lift public investment into a serious build." },
+      { id: "bold", label: "Bold Abundance", value: 5, detail: "Fund a national push on research, wires, and infrastructure." },
+    ],
+  },
+  {
+    field: "workweek",
+    lever: "Workweek Length",
+    sentence: "This sets the length of the standard workweek.",
+    choices: [
+      { id: "stagnate", label: "Stagnate", value: 40, detail: "Keep the full-time week where it is." },
+      { id: "balanced", label: "Balanced", value: 36, detail: "Give a few hours back if the work still gets done." },
+      { id: "bold", label: "Bold Abundance", value: 32, detail: "Aim for a four-day week, paid for by higher productivity." },
+    ],
+  },
+];
+
+export const PRESETS: { id: string; label: string; settings: Settings; score: number }[] = [
+  {
+    id: "present",
+    label: "Present Day 2026",
+    score: 0,
+    settings: { ...PRESENT_SETTINGS },
+  },
+  {
+    id: "golden",
+    label: "Golden Abundance 2035",
+    score: 80,
+    settings: {
+      solar: 85,
+      robots: 80,
+      floor: 2000,
+      floorType: "mix",
+      buildout: 90,
+      investment: 5,
+      workweek: 32,
+    },
+  },
+  {
+    id: "dystopia",
+    label: "High-Tech Dystopia",
+    score: -100,
+    settings: {
+      solar: 80,
+      robots: 85,
+      floor: 0,
+      floorType: "cash",
+      buildout: 20,
+      investment: 3,
+      workweek: 40,
+    },
+  },
+  {
+    id: "stagnation",
+    label: "Stagnation & Bottlenecks",
+    score: -100,
+    settings: {
+      solar: 20,
+      robots: 10,
+      floor: 0,
+      floorType: "cash",
+      buildout: 0,
+      investment: 1,
+      workweek: 40,
+    },
+  },
+  {
+    id: "ubc",
+    label: "UBC Capability Future",
+    score: 40,
+    settings: {
+      solar: 75,
+      robots: 70,
+      floor: 1250,
+      floorType: "capability",
+      buildout: 80,
+      investment: 4,
+      workweek: 32,
+    },
+  },
+];
+
+export const GROWTH = {
+  /** Baseline real growth, per year. */
+  baseline: 0.018,
+  /** Starting GDP, constant 2026 dollars. */
+  gdp0: 32e12,
+  /** Extra yearly growth at the top of each slider. */
+  robotMax: 0.012,
+  solarMax: 0.003,
+  investmentMax: 0.005,
+  floorMax: 0.002,
+  /** Weak buildout cuts robot and solar growth gains by up to this share. */
+  buildoutCutMax: 0.6,
+  /** Output lost per hour cut from a 40-hour week, before the robot offset. */
+  hourOutputCost: 0.025,
+  /** Robots offset this share of the workweek loss at the bottom and top of the slider. */
+  robotOffsetMin: 0.5,
+  robotOffsetMax: 0.95,
+  standardWeek: 40,
+  /** Waking hours. Weekly free time = this minus the workweek. */
+  wakingHours: 112,
+  adults: 270_000_000,
+  /** Share of GDP above the baseline path that shows up as a growth dividend. */
+  dividendShare: 0.175,
+};
+
+export const BASKET = {
+  shelter: 0.356,
+  services: 0.251,
+  goods: 0.192,
+  food: 0.137,
+  energy: 0.064,
+};
+
+export const COST = {
+  /** Energy-index drop when solar is at the top of its range. */
+  solarEnergyDrop: 80,
+  robotGoodsDrop: 20,
+  robotFoodDrop: 10,
+  robotServicesDrop: 2,
+  /**
+   * Shelter's contribution to the cost index at buildout 0, before technology
+   * or rent. Each buildout point then changes the basket by the slope below.
+   * Together they reproduce 103.2 / 102.4 / 100.8 at buildout 0 / 10 / 30.
+   */
+  shelterBasketAtZeroBuildout: 3.2,
+  shelterBasketPerBuildoutPoint: -0.08,
+  /** Shelter-index points added at a full cash floor and zero buildout. */
+  cashRentMax: 30,
+  firmingStartsAtSolar: 60,
+  /** Energy-index points added at 90% solar and zero buildout. */
+  firmingEnergyAtMaxSolarAndZeroBuildout: 28,
+};
+
+export const CLEAN = {
+  base: 22,
+  solarPoints: 58,
+  buildoutPoints: 20,
+  /** Points lost when solar is at 90 and buildout is 0, fading as buildout rises. */
+  firmingDrag: 15,
+  firmingStartsAtSolar: 75,
+};
+
+export const SCORE = {
+  /** Points of the abundance score at a full normalized lever. */
+  weights: {
+    robots: 30,
+    solar: 25,
+    buildout: 25,
+    investment: 10,
+    leisure: 10,
+  },
+  /** Today's buildout. Above it, buildout keeps its 25% weight. */
+  presentBuildout: 30,
+  /** Range from today to a full buildout. */
+  upsideSpan: 70,
+  /**
+   * Below today, blocking housing swings the whole score:
+   * buildout 0 is -100 and buildout 10 is about -67.
+   */
+  downsideScoreAtZero: 100,
+  /** Bonus at a $2,500 floor. Grows linearly with the floor. */
+  sharingBonusAtFullFloor: 5.5,
+  /** Penalty at full robot adoption and a zero floor. Grows with (1 - floor)^2. */
+  unsharedPenalty: 150,
+  /** Penalty when robots and solar are maxed and buildout is 0. Grows with (1 - buildout)^2. */
+  bottleneckPenalty: 120,
+};
+
+export type BandId = "dark" | "strained" | "present" | "bright" | "golden";
+
+export const BANDS: {
+  id: BandId;
+  name: string;
+  min: number;
+  max: number;
+  sentences: [string, string, string];
+}[] = [
+  {
+    id: "dark",
+    name: "Dark Dystopia",
+    min: -100,
+    max: -60,
+    sentences: [
+      "The lights fail again before dinner, and the street outside is a line of idling cars under a low brown sky.",
+      "Rent was raised after the machines cut hours at work, and the paycheck no longer covers what it covered last year.",
+      "The windows stay shut against the smog, and nobody on the block expects next year to be kinder.",
+    ],
+  },
+  {
+    id: "strained",
+    name: "Strained Future",
+    min: -59,
+    max: -25,
+    sentences: [
+      "The lights stay on, but the bill stings, and the commute is still a long ribbon of brake lights.",
+      "One adult picked up extra hours after a robot took the packing line; the other is waiting on a training slot that keeps slipping.",
+      "Food and the bus pass get covered, and the rent math still keeps someone awake.",
+    ],
+  },
+  {
+    id: "present",
+    name: "Present Day",
+    min: -24,
+    max: 24,
+    sentences: [
+      "The alarm goes off under a gray-blue sky, and someone is already late for a shift across town.",
+      "Groceries, the electric bill, and the rent all feel about the way they did last year: tight, familiar, and not getting easier.",
+      "There is an evening, and most of it goes to chores, homework, and getting ready to do it again.",
+    ],
+  },
+  {
+    id: "bright",
+    name: "Bright Future",
+    min: 25,
+    max: 59,
+    sentences: [
+      "The ride to work is quiet and electric, and the apartment stays warm without a scary bill.",
+      "A helper robot finished the laundry during a shorter shift, and the evening is actually free.",
+      "The clinic visit does not wreck the month, and the street outside looks looked-after.",
+    ],
+  },
+  {
+    id: "golden",
+    name: "Golden Abundance",
+    min: 60,
+    max: 100,
+    sentences: [
+      "Sunlight hits a solar canopy over a street that used to be a parking lane, and a tram glides past without a rumble.",
+      "The household floor covers the basics, so a paycheck is extra, and the workweek ends while it is still light out.",
+      "A small robot waters the courtyard garden, the air smells like trees instead of exhaust, and dinner is not a race.",
+    ],
+  },
+];
+
+export const WARNINGS = {
+  grid: {
+    id: "grid",
+    solarAbove: 75,
+    buildoutBelow: 50,
+    label: "Grid bottleneck",
+    text: "Solar is high while housing and grid buildout lag. Connections, not panels, become the limit.",
+  },
+  housing: {
+    id: "housing",
+    buildoutBelow: 30,
+    cashFloorAbove: 500,
+    label: "Housing inflation",
+    text: "A cash floor is bidding for homes faster than we are building them.",
+  },
+  funding: {
+    id: "funding",
+    floorAbove: 1500,
+    gapShareAbove: 0.05,
+    label: "Funding strain",
+    text: "The floor and public investment outrun the growth dividend.",
+  },
+  unshared: {
+    id: "unshared",
+    robotsAbove: 60,
+    floorBelow: 500,
+    label: "Gains not shared",
+    text: "Robots are spreading while the floor stays too low to share the gains.",
+  },
+} as const;
+
+/** Phase 2 cartoon. Empty on purpose: the page renders no player until a source exists. */
+export const VIDEO_SRC = "";
+
+export const DISCLOSURE = "Illustration Model — Not a Forecast";
