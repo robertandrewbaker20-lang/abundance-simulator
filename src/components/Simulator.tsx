@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { useSearchParams } from "next/navigation";
 import { Cityscape } from "@/components/Cityscape";
 import { LearnDialog, MythDialog } from "@/components/Dialogs";
@@ -290,10 +290,13 @@ export function Simulator() {
                     ))}
                   </div>
                   <div className="sliders">
-                    {SLIDERS.map((slider) => (
+                    {SLIDERS.map((slider) => {
+                      const fill = ((settings[slider.key] - slider.min) / (slider.max - slider.min)) * 100;
+                      return (
                       <label
                         key={slider.key}
                         className={slider.key === "floor" && unshared ? "slider slider-alert" : "slider"}
+                        style={{ "--fill": `${fill}%` } as CSSProperties}
                       >
                         <span className="slider-top">
                           <span>{slider.label}</span>
@@ -318,7 +321,8 @@ export function Simulator() {
                           {slider.unit}. Today: {slider.format(slider.present)}.
                         </small>
                       </label>
-                    ))}
+                      );
+                    })}
                   </div>
                   <FloorTypeField
                     name="freeFloorType"
@@ -362,14 +366,13 @@ function Hero({
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-frame">
-        <p className="eyebrow">2035, if we choose it</p>
+        <p className="eyebrow">2035 INTERACTIVE MODEL</p>
         <h1 id="hero-title" tabIndex={-1} ref={titleRef}>
           Abundance Simulator
         </h1>
         <p className="lede">
-          An interactive picture of a future with abundant AI, solar, batteries, autonomous vehicles,
-          robots, and orbital data centers. The city changes as you decide whether the gains are shared
-          and whether we build the housing and the grid.
+          Choose how far to push solar, robots, and a shared floor.
+          The city shows what that future looks like.
         </p>
         {VIDEO_SRC ? (
           <video className="hero-video" controls src={VIDEO_SRC}>

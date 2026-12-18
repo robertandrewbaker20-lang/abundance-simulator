@@ -1,6 +1,6 @@
 # Abundance Simulator
 
-An optimistic, honest picture of a future with abundant AI, solar, batteries, autonomous vehicles, robots, and orbital data centers. Visitors make choices, and a city morphs between a 2026 street, a golden Art Deco abundance, and a dark dystopia.
+An optimistic, honest picture of a future with abundant AI, solar, batteries, autonomous vehicles, robots, and orbital data centers. Visitors make choices, and a city morphs between a 2026 street, a sunlit abundant city, and a dark dystopia.
 
 **Illustration Model — Not a Forecast.**
 
@@ -14,7 +14,7 @@ People hear two stories at once: that technology will make life abundant, and th
 
 ```mermaid
 flowchart TD
-  A["Hero: warm Art Deco welcome"] -->|Start the 2035 Decisions| B["Backdrop becomes a 2026 cityscape"]
+  A["Hero: full-bleed abundant city"] -->|Start the 2035 Decisions| B["Backdrop becomes a 2026 cityscape"]
   A -->|Jump straight to Free Play| E["Free-Play Sandbox"]
   A -.->|nav or drawer| L["Learn the Basics"]
   A -.->|nav or drawer| M["Myth-Busters"]
@@ -24,7 +24,7 @@ flowchart TD
   E -->|presets and all sliders| F["Live results"]
 ```
 
-1. The hero is a warm Art Deco welcome. A short video slot stays empty until a source is configured, so it never shows a broken player.
+1. The hero is a full-bleed abundant city with a frosted welcome card. A short video slot stays empty until a source is configured, so it never shows a broken player.
 2. Starting the decisions fades in a 2026 city: gray-blue sky, ordinary traffic, power lines, mid-size buildings.
 3. Six guided choices set one lever at a time. Each choice updates the city and the gauges. Back is allowed. The floor step also chooses Cash, Capability, or Mix.
 4. Free Play unlocks all six sliders, the floor type, and five presets.
