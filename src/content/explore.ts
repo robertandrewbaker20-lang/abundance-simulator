@@ -22,7 +22,7 @@ export const MATURITY: Record<MaturityId, string> = {
 export type BuilderCard = {
   id: string;
   title: string;
-  maturity: MaturityId;
+  maturity?: MaturityId;
   what?: string;
   stands: string;
   caveat: string;
@@ -212,6 +212,53 @@ export const BUILDER_GROUPS: BuilderGroup[] = [
       },
     ],
   },
+  {
+    title: "Health and medical AI",
+    intro: "These links are the checked public sources for spending, cleared devices, and rural care. They are not a promise that bills fall on their own.",
+    cards: [
+      {
+        id: "fda-devices",
+        title: "FDA list of Super Intelligence-enabled medical devices",
+        maturity: "early",
+        stands:
+          "The FDA lists 1,614 Super Intelligence/AI-enabled medical devices through June 2026. 76.2% are radiology devices, and 96.2% were cleared via 510(k).",
+        caveat: "Clinical validation, regulatory review, and scarce reimbursement codes still slow rural clinic adoption.",
+        links: [
+          {
+            label: "FDA device list",
+            href: "https://www.fda.gov/medical-devices/super-intelligence-enabled-medical-devices/list-super-intelligence-enabled-medical-devices",
+          },
+        ],
+        trails: ["hard"],
+      },
+      {
+        id: "kff-spending",
+        title: "Peterson-KFF Health System Tracker",
+        stands: "A public tracker of U.S. health spending compared with other countries.",
+        caveat: "National spending totals do not say what one household pays.",
+        links: [
+          {
+            label: "Health spending comparison",
+            href: "https://www.healthsystemtracker.org/spending/health-spending-u-s-compare-countries/",
+          },
+        ],
+        trails: ["hard"],
+      },
+      {
+        id: "chartis-rural",
+        title: "Chartis 2026 Rural Health State of the State",
+        stands: "Chartis's 2026 state-by-state look at rural health.",
+        caveat: "Rural access still depends on local hospitals, clinics, and staffing, not only on software.",
+        links: [
+          {
+            label: "Chartis 2026 rural health",
+            href: "https://www.chartis.com/insights/2026-rural-health-state-state",
+          },
+        ],
+        trails: ["hard"],
+      },
+    ],
+  },
 ];
 
 export type ReadCard = {
@@ -291,6 +338,64 @@ export const BOOKS: ReadCard[] = [
       },
     ],
     trails: ["hard"],
+  },
+];
+
+export const HEALTH_READS: ReadCard[] = [
+  {
+    id: "mit-sloan-health",
+    title: "Why American Healthcare Is Built to Be Expensive",
+    meta: "MIT Sloan Health Systems Initiative",
+    why: "A plain explanation of why U.S. care costs stay high even when a tool gets cheaper.",
+    links: [
+      {
+        label: "MIT Sloan",
+        href: "https://mitsloan.mit.edu/centers-initiatives/hsi/why-american-healthcare-built-to-be-expensive",
+      },
+    ],
+    trails: ["hard"],
+  },
+  {
+    id: "topol",
+    title: "Ground Truths",
+    meta: "Eric Topol",
+    why: "A physician's running notes on medical AI, evidence, and what is still unproven.",
+    links: [{ label: "Eric Topol", href: "https://erictopol.substack.com/" }],
+    trails: ["mind"],
+  },
+  {
+    id: "nejm-ai",
+    title: "NEJM AI Grand Rounds",
+    meta: "Podcast",
+    why: "Clinicians and researchers talking through medical AI in practice.",
+    links: [
+      {
+        label: "Apple Podcasts",
+        href: "https://podcasts.apple.com/us/podcast/nejm-ai-grand-rounds/id1657518313",
+      },
+    ],
+    trails: ["hard"],
+  },
+  {
+    id: "mukherjee",
+    title: "How AI Will Revolutionize Medicine",
+    meta: "GZERO World · Siddhartha Mukherjee",
+    why: "A conversation on where AI could change diagnosis and care, and where medicine stays human.",
+    links: [
+      {
+        label: "GZERO World",
+        href: "https://www.gzeromedia.com/podcast/gzero-world-podcast/how-ai-will-revolutionize-medicine-with-siddhartha-mukherjee",
+      },
+    ],
+    trails: ["mind"],
+  },
+  {
+    id: "amodei",
+    title: "Machines of Loving Grace",
+    meta: "Dario Amodei",
+    why: "An essay on what powerful AI might do for biology and medicine if the hard problems give way.",
+    links: [{ label: "Read the essay", href: "https://darioamodei.com/essay/machines-of-loving-grace" }],
+    trails: ["mind"],
   },
 ];
 
@@ -458,6 +563,7 @@ export type DreamCard = {
   dream: string;
   breaks: string;
   trails: TrailId[];
+  links?: ExploreLink[];
 };
 
 export const DREAM_BANNER =
@@ -510,6 +616,15 @@ export const DREAMS: DreamCard[] = [
       "Robots must become affordable, have dexterous hands, and prove reliable in factories before they become home appliances.",
     trails: ["kids"],
   },
+  {
+    id: "amodei-dream",
+    title: "What if AI compressed a century of medical progress?",
+    dream: "Machines of Loving Grace imagines powerful AI speeding up biology and medicine.",
+    breaks:
+      "The essay is a hope, not a result. Billing, trials, licensing, and hands-on care still decide whether a patient sees the gain.",
+    trails: ["mind"],
+    links: [{ label: "Machines of Loving Grace", href: "https://darioamodei.com/essay/machines-of-loving-grace" }],
+  },
 ];
 
 export type ExploreTabId = "real" | "read" | "fiction" | "dream";
@@ -526,7 +641,7 @@ export function tabCount(tab: ExploreTabId, trail: TrailId | "all"): number {
     );
   }
   if (tab === "read") {
-    return [...BOOKS, ...CREATORS].filter((card) => matchesTrail(card.trails, trail)).length;
+    return [...BOOKS, ...HEALTH_READS, ...CREATORS].filter((card) => matchesTrail(card.trails, trail)).length;
   }
   if (tab === "fiction") return FICTION.filter((card) => matchesTrail(card.trails, trail)).length;
   return DREAMS.filter((card) => matchesTrail(card.trails, trail)).length;

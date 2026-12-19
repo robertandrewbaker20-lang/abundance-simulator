@@ -1,4 +1,4 @@
-import { BANDS } from "@/model/config";
+import { BASKET_TOTAL, BANDS } from "@/model/config";
 import type { ModelResult } from "@/model/compute";
 import { formatAnnual, formatMoney, formatScore } from "@/lib/format";
 
@@ -16,10 +16,10 @@ export function ResultsPanel({ result }: { result: ModelResult }) {
         <Meter
           label="Cost of Basics"
           value={result.costOfBasics}
-          min={70}
-          max={120}
-          display={result.costOfBasics.toFixed(1)}
-          hint="Index, about 100 today. Lower is better."
+          min={20000}
+          max={70000}
+          display={`${formatAnnual(result.costOfBasics)}/yr`}
+          hint={`${costDelta(result.costOfBasics)}. Today is ${formatAnnual(BASKET_TOTAL)}/yr. Lower is better.`}
           invert
         />
         <Meter
@@ -136,6 +136,13 @@ function Meter({
       <p className="hint">{hint}</p>
     </div>
   );
+}
+
+function costDelta(cost: number): string {
+  const delta = (cost / BASKET_TOTAL - 1) * 100;
+  const rounded = Math.round(delta * 10) / 10;
+  const signed = rounded > 0 ? `+${rounded.toFixed(1)}` : rounded.toFixed(1);
+  return `${signed}% vs. today`;
 }
 
 function gapLabel(gap: number, share: number): string {

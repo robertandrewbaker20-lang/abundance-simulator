@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+const ROUTES = ["/", "/myth-busters", "/learn", "/explore", "/references"] as const;
+
 async function morphOf(page: Page): Promise<number> {
   return page.locator(".cityscape").evaluate((element) => {
     return Number(getComputedStyle(element).getPropertyValue("--morph"));
@@ -17,6 +19,15 @@ async function setRange(page: Page, name: RegExp, value: string) {
   }, value);
 }
 
+function watchConsole(page: Page): string[] {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  return errors;
+}
+
 test("guided flow reaches free play and the city starts in 2026", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Abundance Simulator" })).toBeVisible();
@@ -30,12 +41,13 @@ test("guided flow reaches free play and the city starts in 2026", async ({ page 
   await page.getByRole("button", { name: "Bold Abundance" }).click();
   await expect.poll(() => morphOf(page)).not.toBeCloseTo(start, 2);
 
-  for (let step = 0; step < 5; step += 1) {
+  for (let step = 0; step < 6; step += 1) {
     await page.getByRole("button", { name: "Next decision" }).click();
     await page.getByRole("button", { name: "Bold Abundance" }).click();
   }
   await page.getByRole("button", { name: "Open Free Play" }).click();
   await expect(page.getByRole("heading", { name: "Move any lever" })).toBeVisible();
+  await expect(page.getByRole("slider", { name: /Health: AI Diagnostics/ })).toBeVisible();
 });
 
 test("skip to free play and morph with a slider and both presets", async ({ page }) => {
@@ -44,9 +56,18 @@ test("skip to free play and morph with a slider and both presets", async ({ page
   await expect(page.getByRole("heading", { name: "Move any lever" })).toBeVisible();
   await expect(page.getByRole("radio", { name: /^Mix/ })).toBeChecked();
   await expect(page.getByText("Illustration Model — Not a Forecast")).toHaveCount(1);
+  await expect(page.locator(".meter-top strong").filter({ hasText: "$42,321/yr" })).toBeVisible();
+  await expect(page.getByText("0.0% vs. today")).toBeVisible();
+  await expect(page.getByText("40 hr/wk (full-time norm)").first()).toBeVisible();
   const before = await morphOf(page);
   await setRange(page, /Solar & Batteries Share/, "85");
   await expect.poll(() => morphOf(page)).not.toBeCloseTo(before, 2);
+
+  const costBefore = await page.getByRole("meter", { name: "Cost of Basics" }).getAttribute("aria-valuenow");
+  const scoreBefore = await page.locator(".score-badge strong").innerText();
+  await setRange(page, /Health: AI Diagnostics/, "90");
+  await expect.poll(async () => page.getByRole("meter", { name: "Cost of Basics" }).getAttribute("aria-valuenow")).not.toBe(costBefore);
+  await expect.poll(async () => page.locator(".score-badge strong").innerText()).not.toBe(scoreBefore);
 
   await page.getByRole("button", { name: "Golden Abundance 2035" }).click();
   await expect(page.locator(".cityscape")).toHaveAttribute("data-scene", "abundance");
@@ -57,27 +78,27 @@ test("skip to free play and morph with a slider and both presets", async ({ page
   await expect.poll(() => morphOf(page)).toBeLessThan(0.05);
 });
 
-test("myth-busters shows six cards and learn the basics opens", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Myth-Busters" }).click();
-  const myths = page.getByRole("dialog", { name: "Myth-Busters" });
-  await expect(myths).toBeVisible();
-  await expect(myths.locator(".myth-card")).toHaveCount(6);
-  await expect(myths.getByText("17.5 billion gallons")).toBeVisible();
-  await expect(myths.getByText(/0\.36 L\/kWh/)).toBeVisible();
-  await expect(myths.locator(".placeholder")).toHaveCount(0);
-  await expect(myths.getByText(/Kepler Communications launched 10 optical-relay satellites/)).toBeVisible();
-  await expect(myths.getByRole("link", { name: "Lawrence Berkeley National Laboratory, Dec 2024" })).toHaveAttribute(
+test("myth-busters and learn are dedicated pages", async ({ page }) => {
+  await page.goto("/myth-busters");
+  await expect(page.getByRole("heading", { name: "Myth-Busters" })).toBeVisible();
+  await expect(page.locator(".page-hero img")).toBeVisible();
+  await expect(page.locator(".myth-card")).toHaveCount(10);
+  await expect(page.getByText("17.5 billion gallons")).toBeVisible();
+  await expect(page.getByText(/0\.36 L\/kWh/)).toBeVisible();
+  await expect(page.getByText(/Kepler Communications launched 10 optical-relay satellites/)).toBeVisible();
+  await expect(page.getByText("$28,303")).toBeVisible();
+  await expect(page.getByText("1,614")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Lawrence Berkeley National Laboratory, Dec 2024" })).toHaveAttribute(
     "href",
     "https://eta-publications.lbl.gov/sites/default/files/2024-12/us_data_center_energy_usage_report_lbnl-2001637.pdf",
   );
-  await myths.getByRole("button", { name: "Close" }).click();
 
-  await page.getByRole("button", { name: "Learn the Basics" }).click();
-  const learn = page.getByRole("dialog", { name: "Learn the Basics" });
-  await expect(learn).toBeVisible();
-  await expect(learn.getByRole("heading", { name: "Real stuff vs. paper dollars" })).toBeVisible();
-  await expect(learn.getByRole("heading", { name: "Glossary" })).toBeVisible();
+  await page.goto("/learn");
+  await expect(page.getByRole("heading", { name: "Learn the Basics" })).toBeVisible();
+  await expect(page.locator(".page-hero img")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Real stuff vs. paper dollars" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Glossary" })).toBeVisible();
+  await expect(page.getByText("$42,321").first()).toBeVisible();
 });
 
 test("guided reload keeps the choice pressed and the next step enabled", async ({ page }) => {
@@ -128,14 +149,14 @@ test("phone width does not scroll sideways", async ({ page }) => {
   await expectNoHorizontalScroll(page);
   await page.goto("/?view=free");
   await expectNoHorizontalScroll(page);
+  await expect(page.locator(".meter-top strong").filter({ hasText: "$42,321/yr" })).toBeVisible();
   const lines = await page
     .locator(".meter-top strong")
     .filter({ hasText: "$0 / yr" })
     .evaluate((element) => element.getClientRects().length);
   expect(lines).toBe(1);
-  await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("button", { name: "Myth-Busters" }).click();
-  await expect(page.locator(".myth-card")).toHaveCount(6);
+  await page.getByRole("link", { name: "Myth-Busters" }).click();
+  await expect(page.locator(".myth-card")).toHaveCount(10);
   await expectNoHorizontalScroll(page);
 });
 
@@ -163,64 +184,101 @@ test("a copied share link restores Golden Abundance", async ({ page, context }) 
   await expect(page.getByText("Link copied")).toBeVisible();
   const shared = await page.evaluate(() => navigator.clipboard.readText());
   expect(shared).toContain("solar=85");
+  expect(shared).toContain("health=90");
   expect(shared).toContain("floor=2000");
   await page.goto(shared);
   await expect(page.getByRole("button", { name: "Golden Abundance 2035" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".score-badge strong")).toHaveText("+80");
+  await expect(page.locator(".score-badge strong")).toHaveText("+87");
 });
 
 test("myth-buster source links stay readable on the white cards", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Myth-Busters" }).click();
-  const link = page.getByRole("dialog", { name: "Myth-Busters" }).locator(".myth-card a").first();
+  await page.goto("/myth-busters");
+  const link = page.locator(".myth-card a").first();
   await expectHighContrastLink(link);
 });
 
-test("explore opens from the nav, filters trails, and walks every tab", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Explore" }).click();
-  const explore = page.getByRole("dialog", { name: "Explore" });
-  await expect(explore).toBeVisible();
-  await expect(explore.getByRole("tab", { name: "What's Already Real" })).toHaveAttribute("aria-selected", "true");
-  await expect(explore.getByText("Scaling").first()).toBeVisible();
-  await expect(explore.getByText("Early Commercial").first()).toBeVisible();
-  await expect(explore.getByText("Pilot").first()).toBeVisible();
-  await expect(explore.getByText("Lab Demo → Pilot")).toBeVisible();
-  await expectHighContrastLink(explore.locator(".explore-card a").first());
+test("explore is a dedicated page with trails, tabs, and health links", async ({ page }) => {
+  await page.goto("/explore");
+  await expect(page.getByRole("heading", { name: "Explore", exact: true })).toBeVisible();
+  await expect(page.locator(".page-hero img")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "What's Already Real" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText("Scaling").first()).toBeVisible();
+  await expect(page.getByText("Early Commercial").first()).toBeVisible();
+  await expect(page.getByText("Pilot").first()).toBeVisible();
+  await expect(page.getByText("Lab Demo → Pilot")).toBeVisible();
+  await expect(page.getByRole("link", { name: "FDA device list" })).toHaveAttribute(
+    "href",
+    "https://www.fda.gov/medical-devices/super-intelligence-enabled-medical-devices/list-super-intelligence-enabled-medical-devices",
+  );
+  await expectHighContrastLink(page.locator(".explore-card a").first());
 
-  await explore.getByRole("tab", { name: "Read & Watch" }).click();
-  await expect(explore.getByRole("heading", { name: "Abundance: The Future Is Better Than You Think" })).toBeVisible();
-  await expect(explore.getByText("Peter H. Diamandis & Steven Kotler · 2012")).toBeVisible();
-  await expect(explore.getByText("Ezra Klein & Derek Thompson · 2025")).toBeVisible();
+  await page.getByRole("tab", { name: "Read & Watch" }).click();
+  await expect(page.getByRole("heading", { name: "Abundance: The Future Is Better Than You Think" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Machines of Loving Grace" })).toBeVisible();
+  await expect(page.getByText("Peter H. Diamandis & Steven Kotler · 2012")).toBeVisible();
+  await expect(page.getByText("Ezra Klein & Derek Thompson · 2025")).toBeVisible();
 
-  await explore.getByRole("tab", { name: "Sci-Fi That Stretches the Brain" }).click();
-  await expect(explore.getByRole("heading", { name: "The Player of Games" })).toBeVisible();
+  await page.getByRole("tab", { name: "Sci-Fi That Stretches the Brain" }).click();
+  await expect(page.getByRole("heading", { name: "The Player of Games" })).toBeVisible();
 
-  await explore.getByRole("tab", { name: "The Dream Wall" }).click();
-  await expect(explore.getByText("Speculation & Optimism", { exact: true })).toHaveCount(6);
-  await expect(explore.getByText("$93,870")).toHaveCount(0);
+  await page.getByRole("tab", { name: "The Dream Wall" }).click();
+  await expect(page.getByText("Speculation & Optimism", { exact: true })).toHaveCount(7);
+  await expect(page.getByText("$93,870")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Machines of Loving Grace" })).toBeVisible();
 
-  await explore.getByRole("tab", { name: "What's Already Real" }).click();
-  await explore.getByRole("button", { name: "Hard Data" }).click();
-  await expect(explore.getByRole("tab", { name: "What's Already Real (3)" })).toHaveAttribute("aria-selected", "true");
-  await expect(explore.getByRole("heading", { name: "Waymo" })).toBeVisible();
-  await expect(explore.getByRole("heading", { name: "Tesla FSD and Cybercab" })).toHaveCount(0);
-  await explore.getByRole("button", { name: "Show all" }).click();
-  await expect(explore.getByRole("heading", { name: "Tesla FSD and Cybercab" })).toBeVisible();
-  await explore.getByRole("button", { name: "Close" }).click();
-  await expect(explore).toBeHidden();
+  await page.getByRole("tab", { name: "What's Already Real" }).click();
+  await page.getByRole("button", { name: "Hard Data" }).click();
+  await expect(page.getByRole("tab", { name: "What's Already Real (6)" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("heading", { name: "Waymo" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tesla FSD and Cybercab" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Show all" }).click();
+  await expect(page.getByRole("heading", { name: "Tesla FSD and Cybercab" })).toBeVisible();
 });
 
-test("closing explore from the phone menu returns focus to the menu button", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 780 });
+test("references lists the grouped sources", async ({ page }) => {
+  await page.goto("/references");
+  await expect(page.getByRole("heading", { name: "References" })).toBeVisible();
+  await expect(page.locator(".page-hero img")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Household Budget & Macro" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Health & Medical AI" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "BLS 2025 Consumer Expenditure Survey" })).toHaveAttribute(
+    "href",
+    "https://www.bls.gov/news.release/pdf/cesan.pdf",
+  );
+  await expect(page.getByText("34.4")).toBeVisible();
+  await expect(page.getByText("$87,460")).toBeVisible();
+});
+
+for (const width of [1280, 360]) {
+  test(`all five routes load cleanly at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 360 ? 780 : 800 });
+    const errors = watchConsole(page);
+    for (const route of ROUTES) {
+      await page.goto(route);
+      await expect(page.getByRole("navigation", { name: "Pages" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "References" })).toBeVisible();
+      await expect(page.getByText("Illustration Model — Not a Forecast · All figures are estimates")).toHaveCount(1);
+      if (route !== "/") await expect(page.locator(".page-hero img")).toBeVisible();
+      await expectNoHorizontalScroll(page);
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+test("leaving the simulator and coming back restores the levers", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("button", { name: "Explore" }).click();
-  const dialog = page.getByRole("dialog", { name: "Explore" });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: "Close" }).click();
-  await expect(dialog).toBeHidden();
-  await expect(page.locator(".menu-button")).toBeFocused();
+  await page.getByRole("button", { name: "Jump straight to Free Play" }).click();
+  await setRange(page, /Solar & Batteries Share/, "77");
+  await setRange(page, /Health: AI Diagnostics/, "64");
+  await expect(page.getByRole("slider", { name: /Solar & Batteries Share/ })).toHaveValue("77");
+  await page.getByRole("link", { name: "Myth-Busters" }).click();
+  await expect(page.getByRole("heading", { name: "Myth-Busters" })).toBeVisible();
+  await page.getByRole("link", { name: "References" }).click();
+  await expect(page.getByRole("heading", { name: "References" })).toBeVisible();
+  await page.getByRole("link", { name: "Simulator", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Move any lever" })).toBeVisible();
+  await expect(page.getByRole("slider", { name: /Solar & Batteries Share/ })).toHaveValue("77");
+  await expect(page.getByRole("slider", { name: /Health: AI Diagnostics/ })).toHaveValue("64");
 });
 
 async function expectHighContrastLink(link: ReturnType<Page["locator"]>) {
@@ -242,18 +300,6 @@ async function expectHighContrastLink(link: ReturnType<Page["locator"]>) {
   expect(contrast.color).toBe("rgb(29, 78, 216)");
   expect(contrast.ratio).toBeGreaterThanOrEqual(4.5);
 }
-
-test("closing a phone dialog returns focus to the menu button", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("button", { name: "Learn the Basics" }).click();
-  const dialog = page.getByRole("dialog", { name: "Learn the Basics" });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: "Close" }).click();
-  await expect(dialog).toBeHidden();
-  await expect(page.locator(".menu-button")).toBeFocused();
-});
 
 async function expectNoHorizontalScroll(page: Page) {
   const overflow = await page.evaluate(() => {

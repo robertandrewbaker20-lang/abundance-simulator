@@ -13,6 +13,7 @@ export type FloorType = "cash" | "capability" | "mix";
 export type Settings = {
   solar: number;
   robots: number;
+  health: number;
   floor: number;
   floorType: FloorType;
   buildout: number;
@@ -71,6 +72,16 @@ export const SLIDERS: {
     format: (value) => `${Math.round(value)}%`,
   },
   {
+    key: "health",
+    label: "Health: AI Diagnostics & Care Access",
+    unit: "care access",
+    min: 0,
+    max: 100,
+    step: 1,
+    present: 20,
+    format: (value) => `${Math.round(value)}`,
+  },
+  {
     key: "floor",
     label: "Income & Capability Floor",
     unit: "per adult per month",
@@ -108,13 +119,15 @@ export const SLIDERS: {
     max: 40,
     step: 1,
     present: 40,
-    format: (value) => `${Math.round(value)} hrs`,
+    format: (value) =>
+      Math.round(value) === 40 ? "40 hr/wk (full-time norm)" : `${Math.round(value)} hr/wk`,
   },
 ];
 
 export const PRESENT_SETTINGS: Settings = {
   solar: 20,
   robots: 10,
+  health: 20,
   floor: 0,
   floorType: "cash",
   buildout: 30,
@@ -157,6 +170,16 @@ export const GUIDED: {
       { id: "stagnate", label: "Stagnate", value: 10, detail: "Keep automation near today's pace." },
       { id: "balanced", label: "Balanced", value: 45, detail: "Let robots take on a large share of automatable tasks." },
       { id: "bold", label: "Bold Abundance", value: 75, detail: "Deploy robots and AI across most work machines can do." },
+    ],
+  },
+  {
+    field: "health",
+    lever: "Health: AI Diagnostics & Care Access",
+    sentence: "This sets how far faster diagnosis, clinical robotics, and rural care access have spread.",
+    choices: [
+      { id: "stagnate", label: "Stagnate", value: 20, detail: "Leave care access near today's uneven baseline." },
+      { id: "balanced", label: "Balanced", value: 50, detail: "Spread faster diagnosis and clinic access without assuming bills fall on their own." },
+      { id: "bold", label: "Bold Abundance", value: 85, detail: "Push diagnostics and rural access hard, while billing and local surgical backup still matter." },
     ],
   },
   {
@@ -211,10 +234,11 @@ export const PRESETS: { id: string; label: string; settings: Settings; score: nu
   {
     id: "golden",
     label: "Golden Abundance 2035",
-    score: 80,
+    score: 87,
     settings: {
       solar: 85,
       robots: 80,
+      health: 90,
       floor: 2000,
       floorType: "mix",
       buildout: 90,
@@ -229,6 +253,7 @@ export const PRESETS: { id: string; label: string; settings: Settings; score: nu
     settings: {
       solar: 80,
       robots: 85,
+      health: 70,
       floor: 0,
       floorType: "cash",
       buildout: 20,
@@ -243,6 +268,7 @@ export const PRESETS: { id: string; label: string; settings: Settings; score: nu
     settings: {
       solar: 20,
       robots: 10,
+      health: 10,
       floor: 0,
       floorType: "cash",
       buildout: 0,
@@ -253,10 +279,11 @@ export const PRESETS: { id: string; label: string; settings: Settings; score: nu
   {
     id: "ubc",
     label: "UBC Capability Future",
-    score: 40,
+    score: 46,
     settings: {
       solar: 75,
       robots: 70,
+      health: 75,
       floor: 1250,
       floorType: "capability",
       buildout: 80,
@@ -269,8 +296,8 @@ export const PRESETS: { id: string; label: string; settings: Settings; score: nu
 export const GROWTH = {
   /** Baseline real growth, per year. */
   baseline: 0.018,
-  /** Starting GDP, constant 2026 dollars. */
-  gdp0: 32e12,
+  /** Starting GDP, constant 2026 dollars. FRED Q3 2026: $33,056 billion. */
+  gdp0: 33_056_000_000_000,
   /** Extra yearly growth at the top of each slider. */
   robotMax: 0.012,
   solarMax: 0.003,
@@ -286,25 +313,46 @@ export const GROWTH = {
   standardWeek: 40,
   /** Waking hours. Weekly free time = this minus the workweek. */
   wakingHours: 112,
-  adults: 270_000_000,
+  adults: 271_080_000,
   /** Share of GDP above the baseline path that shows up as a growth dividend. */
   dividendShare: 0.175,
 };
 
+/** BLS 2025 Consumer Expenditure Survey, middle-income quintile essentials. */
 export const BASKET = {
-  shelter: 0.356,
-  services: 0.251,
-  goods: 0.192,
-  food: 0.137,
-  energy: 0.064,
+  shelter: 15_619,
+  transport: 12_265,
+  healthcare: 6_099,
+  groceries: 6_002,
+  energy: 2_336,
 };
 
+export const BASKET_TOTAL =
+  BASKET.shelter + BASKET.transport + BASKET.healthcare + BASKET.groceries + BASKET.energy;
+
+/** US Census 2025 median household income. Shown as context, not a model input. */
+export const MEDIAN_HOUSEHOLD_INCOME = 87_460;
+
 export const COST = {
-  /** Energy-index drop when solar is at the top of its range. */
-  solarEnergyDrop: 80,
-  robotGoodsDrop: 20,
-  robotFoodDrop: 10,
-  robotServicesDrop: 2,
+  /** Share of the home-energy slice removed when solar is at the top of its range. */
+  solarEnergyDrop: 0.8,
+  /** Illustration carry-over from the prior goods basket. Not a new cited statistic. */
+  robotTransportDrop: 0.2,
+  robotGroceryDrop: 0.1,
+  /**
+   * Grid-connected home energy cannot fall through fixed delivery charges.
+   * Transmission and distribution are about half of a residential bill; this
+   * floor keeps the slice at about $1,050/yr even at max solar and storage.
+   */
+  energyFloor: 1_050,
+  /**
+   * Midpoint of the 43–78% rent pass-through range in supply-constrained markets.
+   * Applied to the annual cash portion of the floor, then scaled down as buildout rises.
+   */
+  rentPassThrough: 0.6,
+  /** Max healthcare reduction at full health. Inside the 35–45% stickiness cap. */
+  healthCareDrop: 0.4,
+  healthPresent: 20,
   /**
    * Shelter's contribution to the cost index at buildout 0, before technology
    * or rent. Each buildout point then changes the basket by the slope below.
@@ -312,8 +360,6 @@ export const COST = {
    */
   shelterBasketAtZeroBuildout: 3.2,
   shelterBasketPerBuildoutPoint: -0.08,
-  /** Shelter-index points added at a full cash floor and zero buildout. */
-  cashRentMax: 30,
   firmingStartsAtSolar: 60,
   /** Energy-index points added at 90% solar and zero buildout. */
   firmingEnergyAtMaxSolarAndZeroBuildout: 28,
@@ -337,6 +383,8 @@ export const SCORE = {
     investment: 10,
     leisure: 10,
   },
+  /** Score points when health moves from today's 20 to 100. Zero at today's baseline. */
+  healthWeight: 8,
   /** Today's buildout. Above it, buildout keeps its 25% weight. */
   presentBuildout: 30,
   /** Range from today to a full buildout. */
@@ -455,4 +503,5 @@ export const WARNINGS = {
 /** Phase 2 cartoon. Empty on purpose: the page renders no player until a source exists. */
 export const VIDEO_SRC = "";
 
-export const DISCLOSURE = "Illustration Model — Not a Forecast";
+export const DISCLOSURE =
+  "Illustration Model — Not a Forecast · All figures are estimates based on public data—my best attempt at a project in the art of the possible.";

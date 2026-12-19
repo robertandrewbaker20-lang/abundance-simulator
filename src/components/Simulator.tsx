@@ -3,10 +3,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
 import { Cityscape } from "@/components/Cityscape";
-import { LearnDialog, MythDialog } from "@/components/Dialogs";
-import { ExploreDialog } from "@/components/ExploreDialog";
 import { Hero } from "@/components/Hero";
 import { ResultsPanel } from "@/components/ResultsPanel";
+import { SiteNav } from "@/components/SiteNav";
 import {
   DISCLOSURE,
   FLOOR_TYPES,
@@ -22,6 +21,7 @@ import {
 } from "@/model/config";
 import { compute, type ModelResult } from "@/model/compute";
 import { formatScore } from "@/lib/format";
+import { readSessionState, writeSessionState } from "@/lib/sessionState";
 import { parseShareParams, serializeShareParams, SHARE_QUERY_KEYS, type ShareView } from "@/lib/shareParams";
 
 type FreeEntry = "guided" | "present" | "shared";
@@ -34,15 +34,10 @@ export function Simulator() {
   const [settings, setSettings] = useState<Settings>(initial.settings);
   const [picked, setPicked] = useState<(ChoiceId | null)[]>(initial.picked);
   const [freeEntry, setFreeEntry] = useState<FreeEntry>(initial.view === "free" ? "shared" : "present");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [learnOpen, setLearnOpen] = useState(false);
-  const [mythOpen, setMythOpen] = useState(false);
-  const [exploreOpen, setExploreOpen] = useState(false);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const dialogOpenerRef = useRef<HTMLButtonElement | null>(null);
-  const dialogWasOpen = useRef(false);
   const skipFocus = useRef(true);
+  const restored = useRef(false);
   const bandRef = useRef(initial.view === "hero" ? "" : compute(initial.settings).bandId);
   const [announcement, setAnnouncement] = useState("");
 
@@ -66,6 +61,25 @@ export function Simulator() {
   }, [result.bandId, result.bandName, result.score, view]);
 
   useEffect(() => {
+    if (restored.current) return;
+    restored.current = true;
+    const currentParams = new URLSearchParams(window.location.search);
+    if (SHARE_QUERY_KEYS.some((key) => currentParams.has(key))) return;
+    const saved = readSessionState();
+    if (!saved) return;
+    setView(saved.view);
+    setStep(Math.min(GUIDED.length - 1, Math.max(0, saved.step)));
+    setSettings(saved.settings);
+    setPicked(GUIDED.map((_, index) => saved.picked[index] ?? null));
+    setFreeEntry(saved.view === "free" ? "shared" : "present");
+    bandRef.current = compute(saved.settings).bandId;
+  }, []);
+
+  useEffect(() => {
+    writeSessionState({ view, step, settings, picked });
+  }, [view, step, settings, picked]);
+
+  useEffect(() => {
     const currentParams = new URLSearchParams(window.location.search);
     const hash = window.location.hash;
     if (view === "hero") {
@@ -83,60 +97,17 @@ export function Simulator() {
     }
   }, [settings, view, step, picked]);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setMenuOpen(false);
-    }
-    function onPointer(event: PointerEvent) {
-      const target = event.target;
-      if (!(target instanceof Node)) return;
-      const menu = document.getElementById("site-menu");
-      const button = document.querySelector(".menu-button");
-      if (menu?.contains(target) || button?.contains(target)) return;
-      setMenuOpen(false);
-    }
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onPointer);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onPointer);
-    };
-  }, [menuOpen]);
-
-  useEffect(() => {
-    const open = learnOpen || mythOpen || exploreOpen;
-    if (dialogWasOpen.current && !open) {
-      const mobile = window.matchMedia("(max-width: 720px)").matches;
-      const target = mobile
-        ? document.querySelector<HTMLButtonElement>(".menu-button")
-        : dialogOpenerRef.current;
-      target?.focus();
-    }
-    dialogWasOpen.current = open;
-  }, [learnOpen, mythOpen, exploreOpen]);
-
-  function openDialog(kind: "learn" | "myth" | "explore", button: HTMLButtonElement) {
-    dialogOpenerRef.current = button;
-    setLearnOpen(kind === "learn");
-    setMythOpen(kind === "myth");
-    setExploreOpen(kind === "explore");
-    setMenuOpen(false);
-  }
-
   function startGuided() {
     setSettings(GUIDED_START);
     setPicked(GUIDED.map(() => null));
     setStep(0);
     setView("guided");
-    setMenuOpen(false);
   }
 
   function jumpToFreePlay() {
     setSettings(FREE_PLAY_START);
     setFreeEntry("present");
     setView("free");
-    setMenuOpen(false);
   }
 
   function choose(choice: ChoiceId, value: number) {
@@ -188,29 +159,7 @@ export function Simulator() {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <header className="topbar">
-        <p className="brand">Abundance Simulator</p>
-        <button
-          type="button"
-          className="menu-button"
-          aria-expanded={menuOpen}
-          aria-controls="site-menu"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          Menu
-        </button>
-        <nav id="site-menu" className={menuOpen ? "site-menu open" : "site-menu"} aria-label="Sections">
-          <button type="button" onClick={(event) => openDialog("learn", event.currentTarget)}>
-            Learn the Basics
-          </button>
-          <button type="button" onClick={(event) => openDialog("myth", event.currentTarget)}>
-            Myth-Busters
-          </button>
-          <button type="button" onClick={(event) => openDialog("explore", event.currentTarget)}>
-            Explore
-          </button>
-        </nav>
-      </header>
+      <SiteNav />
 
       <div className="sr-only" aria-live="polite">
         {announcement}
@@ -259,9 +208,9 @@ export function Simulator() {
                       </button>
                     ))}
                   </div>
-                  {step < 3 && unshared ? (
+                  {step < GUIDED.findIndex((item) => item.field === "floor") && unshared ? (
                     <p className="context-note">
-                      No income floor yet — Decision 4 decides whether automation&apos;s gains are shared.
+                      No income floor yet — the income decision decides whether automation&apos;s gains are shared.
                     </p>
                   ) : null}
                   {current.field === "floor" ? (
@@ -358,10 +307,6 @@ export function Simulator() {
       <footer className="badge-bar">
         <p>{DISCLOSURE}</p>
       </footer>
-
-      <LearnDialog open={learnOpen} onClose={() => setLearnOpen(false)} />
-      <MythDialog open={mythOpen} onClose={() => setMythOpen(false)} />
-      <ExploreDialog open={exploreOpen} onClose={() => setExploreOpen(false)} />
     </div>
   );
 }
@@ -426,6 +371,7 @@ function sameSettings(a: Settings, b: Settings): boolean {
   return (
     a.solar === b.solar &&
     a.robots === b.robots &&
+    a.health === b.health &&
     a.floor === b.floor &&
     a.floorType === b.floorType &&
     a.buildout === b.buildout &&

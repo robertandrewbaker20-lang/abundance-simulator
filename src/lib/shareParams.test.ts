@@ -20,23 +20,24 @@ describe("share params", () => {
       view: "guided",
       step: 1,
       settings: { ...PRESENT_SETTINGS, solar: 80, floorType: "mix" },
-      picked: ["bold", null, null, null, null, null],
+      picked: ["bold", null, null, null, null, null, null],
     });
     expect(next.get("utm_source")).toBe("newsletter");
     expect(next.get("view")).toBe("guided");
     expect(next.get("step")).toBe("2");
     expect(next.get("solar")).toBe("80");
+    expect(next.get("health")).toBe("20");
     expect(next.get("invest")).toBe("1");
-    expect(next.get("picks")).toBe("b_____");
+    expect(next.get("picks")).toBe("b______");
     expect(next.get("type")).toBe("mix");
   });
 
   it("drops the step outside guided mode", () => {
-    const next = serializeShareParams(new URLSearchParams("step=3&utm_campaign=spring&picks=b_____"), {
+    const next = serializeShareParams(new URLSearchParams("step=3&utm_campaign=spring&picks=b______"), {
       view: "free",
       step: 2,
       settings: PRESENT_SETTINGS,
-      picked: ["bold", null, null, null, null, null],
+      picked: ["bold", null, null, null, null, null, null],
     });
     expect(next.get("view")).toBe("free");
     expect(next.has("step")).toBe(false);
@@ -53,7 +54,7 @@ describe("share params", () => {
     expect(reloaded.picked[0]).toBe("stagnate");
     expect(reloaded.picked[1]).toBeNull();
 
-    const explicit = parseShareParams(new URLSearchParams("view=guided&step=2&solar=80&picks=b_____"));
+    const explicit = parseShareParams(new URLSearchParams("view=guided&step=2&solar=80&picks=b______"));
     expect(explicit.picked[0]).toBe("bold");
     expect(explicit.picked[1]).toBeNull();
     expect(explicit.settings.floorType).toBe("mix");

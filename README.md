@@ -16,9 +16,8 @@ People hear two stories at once: that technology will make life abundant, and th
 flowchart TD
   A["Hero: full-bleed abundant city"] -->|Start the 2035 Decisions| B["Backdrop becomes a 2026 cityscape"]
   A -->|Jump straight to Free Play| E["Free-Play Sandbox"]
-  A -.->|nav or drawer| L["Learn the Basics"]
-  A -.->|nav or drawer| M["Myth-Busters"]
-  B --> C["Guided Mode: 6 decisions"]
+  A -.->|nav| L["Learn, Myth-Busters, Explore, References"]
+  B --> C["Guided Mode: 7 decisions"]
   C -->|each choice morphs city and gauges| C
   C --> E
   E -->|presets and all sliders| F["Live results"]
@@ -26,8 +25,8 @@ flowchart TD
 
 1. The hero is a full-bleed abundant city with a frosted welcome card. A short video slot stays empty until a source is configured, so it never shows a broken player.
 2. Starting the decisions fades in the present-day photograph: the same spire skyline, elevated rail, and highway as the abundant city and the dystopia.
-3. Six guided choices set one lever at a time. Each choice updates the city and the gauges. Back is allowed. The floor step also chooses Cash, Capability, or Mix.
-4. Free Play unlocks all six sliders, the floor type, and five presets.
+3. Seven guided choices set one lever at a time, including health. Each choice updates the city and the gauges. Back is allowed. The floor step also chooses Cash, Capability, or Mix.
+4. Free Play unlocks all seven sliders, the floor type, and five presets.
 5. The Abundance Score, from -100 to +100, sets a single CSS variable, `--morph = (score + 100) / 200`. The city crossfades between dystopia, the 2026 present, and abundance. Reduced motion switches without the animation.
 6. Results show the score and band, four gauges, a day-in-the-life card, warning pills, and how the plan is paid for in year 10.
 
@@ -66,18 +65,18 @@ npm run test:e2e
 
 All ranges, weights, thresholds, presets, guided choices, bands, and warning rules live in [`src/model/config.ts`](src/model/config.ts). [`src/model/compute.ts`](src/model/compute.ts) only reads that file.
 
-The growth rates, the workweek offset, the basket weights, and the funding identity follow the verified illustration model. The score penalties and the cost-of-basics drops are the calibration that reproduces the published scenario table. Edit the named constants, then run `npm test`. The unit tests lock the preset scores:
+Cost of Basics starts from the BLS 2025 essentials basket of $42,321 a year. GDP starts from $33.06 trillion. The score penalties and the cost drops are the calibration that reproduces the published scenario table. Edit the named constants, then run `npm test`. The unit tests lock the preset scores:
 
 | Scenario | Score |
 | --- | --- |
 | Present Day 2026 | 0 |
-| Golden Abundance 2035 | +80 |
+| Golden Abundance 2035 | +87 |
 | High-Tech Dystopia | -100 |
 | Stagnation & Bottlenecks | -100 |
-| UBC Capability Future | +40 |
+| UBC Capability Future | +46 |
 | All guided choices Stagnate | -67 |
-| All guided choices Balanced | -7 |
-| All guided choices Bold Abundance | +73 |
+| All guided choices Balanced | -4 |
+| All guided choices Bold Abundance | +80 |
 
 ## Screenshots
 

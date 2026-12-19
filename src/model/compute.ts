@@ -5,16 +5,17 @@
  * 1. Normalize each slider to 0..1 across its range.
  * 2. Extra growth from robots, solar, investment, and the floor.
  *    A weak buildout cuts the robot and solar gains by up to 60%.
- * 3. Year-10 GDP = $32.0T × (1 + growth)^10 × workweek factor.
+ * 3. Year-10 GDP = $33.056T × (1 + growth)^10 × workweek factor.
  * 4. Each hour cut from 40 costs 2.5% of output; robots offset 50% to 95%.
- * 5. Cost of basics is the weighted basket. Capability does not push rents.
- * 6. Real floor = nominal floor / (1 + change in the cost of basics).
+ * 5. Cost of basics is the BLS dollar basket. Capability does not push rents.
+ * 6. Real floor = nominal floor × today's basket / this scenario's basket.
  * 7. Abundance score: weighted tech progress, a sharing bonus, two penalties.
  * 8. Funding: floor cost, public investment, growth dividend, remaining gap.
  */
 
 import {
   BASKET,
+  BASKET_TOTAL,
   BANDS,
   CLEAN,
   COST,
@@ -39,6 +40,14 @@ export type ModelResult = {
   /** 0 = dystopia, 0.5 = the 2026 city, 1 = abundance. */
   morph: number;
   costOfBasics: number;
+  costParts: {
+    shelter: number;
+    rent: number;
+    transport: number;
+    groceries: number;
+    healthcare: number;
+    energy: number;
+  };
   realFloorAnnual: number;
   weeklyFreeTime: number;
   cleanEnergy: number;
@@ -107,6 +116,7 @@ export function sanitize(input: unknown): Settings {
 
   const solar = sliderByKey("solar")!;
   const robots = sliderByKey("robots")!;
+  const health = sliderByKey("health")!;
   const floor = sliderByKey("floor")!;
   const buildout = sliderByKey("buildout")!;
   const investment = sliderByKey("investment")!;
@@ -120,6 +130,7 @@ export function sanitize(input: unknown): Settings {
   return {
     solar: snapToStep(source.solar, solar),
     robots: snapToStep(source.robots, robots),
+    health: snapToStep(source.health, health),
     floor: snapToStep(source.floor, floor),
     floorType,
     buildout: snapToStep(source.buildout, buildout),
@@ -146,6 +157,9 @@ export function compute(input: unknown): ModelResult {
 
   const solarN = unit(settings.solar, solarRule.min, solarRule.max);
   const robotN = unit(settings.robots, robotRule.min, robotRule.max);
+  const healthRule = sliderByKey("health")!;
+  const healthN = unit(settings.health, COST.healthPresent, healthRule.max);
+  const healthGain = Math.max(0, healthN);
   const floorN = unit(settings.floor, floorRule.min, floorRule.max);
   const buildN = unit(settings.buildout, buildRule.min, buildRule.max);
   const investN = unit(settings.investment, investRule.min, investRule.max);
@@ -173,26 +187,41 @@ export function compute(input: unknown): ModelResult {
     Math.max(0, (settings.solar - COST.firmingStartsAtSolar) / firmingSpan) *
     (1 - buildN);
 
-  const energy = 100 - COST.solarEnergyDrop * solarN + firming;
-  const goods = 100 - COST.robotGoodsDrop * robotN;
-  const food = 100 - COST.robotFoodDrop * robotN;
-  const services = 100 - COST.robotServicesDrop * robotN;
+  const firmingDollars = (firming / 100) * BASKET.energy;
+  const energyDollars = Math.max(
+    COST.energyFloor,
+    BASKET.energy * (1 - COST.solarEnergyDrop * solarN) + firmingDollars,
+  );
+  const transportDollars = BASKET.transport * (1 - COST.robotTransportDrop * robotN);
+  const groceryDollars = BASKET.groceries * (1 - COST.robotGroceryDrop * robotN);
+  const healthCareDollars = BASKET.healthcare * (1 - COST.healthCareDrop * healthGain);
+
   const shelterExtra =
     COST.shelterBasketAtZeroBuildout + COST.shelterBasketPerBuildoutPoint * settings.buildout;
-  const rent =
-    cashShare(settings.floorType) * floorN * COST.cashRentMax * (1 - buildN);
-  const shelter = 100 + shelterExtra / BASKET.shelter + rent;
+  const presentShelterExtra =
+    COST.shelterBasketAtZeroBuildout + COST.shelterBasketPerBuildoutPoint * 30;
+  // 0.356 is the prior shelter weight. It only shapes the buildout curve.
+  const shelterIndex = 100 + shelterExtra / 0.356;
+  const presentShelterIndex = 100 + presentShelterExtra / 0.356;
+  const shelterDollars = BASKET.shelter * (shelterIndex / presentShelterIndex);
+  const rentDollars =
+    cashShare(settings.floorType) *
+    settings.floor *
+    12 *
+    COST.rentPassThrough *
+    (1 - buildN);
 
   const costOfBasics =
-    BASKET.shelter * shelter +
-    BASKET.services * services +
-    BASKET.goods * goods +
-    BASKET.food * food +
-    BASKET.energy * energy;
+    shelterDollars +
+    rentDollars +
+    transportDollars +
+    groceryDollars +
+    healthCareDollars +
+    energyDollars;
 
   const nominalAnnual = settings.floor * 12;
   const realFloorAnnual =
-    costOfBasics > 0 ? (nominalAnnual * 100) / costOfBasics : nominalAnnual;
+    costOfBasics > 0 ? (nominalAnnual * BASKET_TOTAL) / costOfBasics : nominalAnnual;
 
   const weeklyFreeTime = GROWTH.wakingHours - settings.workweek;
 
@@ -215,6 +244,7 @@ export function compute(input: unknown): ModelResult {
     buildoutPoints(settings.buildout) +
     SCORE.weights.investment * investN +
     SCORE.weights.leisure * leisureN +
+    SCORE.healthWeight * healthN +
     SCORE.sharingBonusAtFullFloor * floorN -
     SCORE.unsharedPenalty * robotN * (1 - floorN) ** 2 -
     SCORE.bottleneckPenalty * driver * (1 - buildN) ** 2;
@@ -257,6 +287,14 @@ export function compute(input: unknown): ModelResult {
     bandName: band.name,
     morph: (score + 100) / 200,
     costOfBasics,
+    costParts: {
+      shelter: shelterDollars,
+      rent: rentDollars,
+      transport: transportDollars,
+      groceries: groceryDollars,
+      healthcare: healthCareDollars,
+      energy: energyDollars,
+    },
     realFloorAnnual,
     weeklyFreeTime,
     cleanEnergy,

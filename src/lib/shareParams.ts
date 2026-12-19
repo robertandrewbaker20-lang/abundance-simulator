@@ -13,6 +13,7 @@ export type ShareState = {
 export const SHARE_QUERY_KEYS = [
   "solar",
   "robots",
+  "health",
   "floor",
   "type",
   "buildout",
@@ -49,6 +50,7 @@ export function parseShareParams(params: ReadableParams): ShareState {
   const settings = sanitize({
     solar: params.get("solar"),
     robots: params.get("robots"),
+    health: params.get("health"),
     floor: params.get("floor"),
     floorType: explicitType,
     buildout: params.get("buildout"),
@@ -65,6 +67,7 @@ export function serializeShareParams(current: URLSearchParams, state: ShareState
   const next = new URLSearchParams(current);
   next.set("solar", String(state.settings.solar));
   next.set("robots", String(state.settings.robots));
+  next.set("health", String(state.settings.health));
   next.set("floor", String(state.settings.floor));
   next.set("type", state.settings.floorType);
   next.set("buildout", String(state.settings.buildout));

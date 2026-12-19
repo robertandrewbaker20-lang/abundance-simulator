@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GUIDED, GROWTH, PRESETS, PRESENT_SETTINGS, SLIDERS, type ChoiceId, type Settings } from "./config";
+import { BASKET, BASKET_TOTAL, COST, GUIDED, GROWTH, PRESETS, PRESENT_SETTINGS, SLIDERS, type ChoiceId, type Settings } from "./config";
 import { compute, sanitize } from "./compute";
 
 function guided(choice: ChoiceId): Settings {
@@ -16,19 +16,15 @@ function trillions(value: number): number {
   return Math.round((value / 1e12) * 10) / 10;
 }
 
-function round1(value: number): number {
-  return Math.round(value * 10) / 10;
-}
-
 const NAMED: { name: string; settings: Settings; score: number; gdp: number; cost: number; band: string }[] = [
-  { name: "Present Day", settings: PRESETS[0]!.settings, score: 0, gdp: 38.2, cost: 100.8, band: "Present Day" },
-  { name: "Golden Abundance", settings: PRESETS[1]!.settings, score: 80, gdp: 44.2, cost: 86.8, band: "Golden Abundance" },
-  { name: "High-Tech Dystopia", settings: PRESETS[2]!.settings, score: -100, gdp: 41.6, cost: 92.8, band: "Dark Dystopia" },
-  { name: "Stagnation", settings: PRESETS[3]!.settings, score: -100, gdp: 38.2, cost: 103.2, band: "Dark Dystopia" },
-  { name: "UBC Capability Future", settings: PRESETS[4]!.settings, score: 40, gdp: 42.1, cost: 88.7, band: "Bright Future" },
-  { name: "all Stagnate", settings: guided("stagnate"), score: -67, gdp: 38.2, cost: 102.4, band: "Dark Dystopia" },
-  { name: "all Balanced", settings: guided("balanced"), score: -7, gdp: 39.6, cost: 95.3, band: "Present Day" },
-  { name: "all Bold", settings: guided("bold"), score: 73, gdp: 43.4, cost: 88.2, band: "Golden Abundance" },
+  { name: "Present Day", settings: PRESETS[0]!.settings, score: 0, gdp: 39.5, cost: 42321, band: "Present Day" },
+  { name: "Golden Abundance", settings: PRESETS[1]!.settings, score: 87, gdp: 45.6, cost: 34889, band: "Golden Abundance" },
+  { name: "High-Tech Dystopia", settings: PRESETS[2]!.settings, score: -100, gdp: 43.0, cost: 37024, band: "Dark Dystopia" },
+  { name: "Stagnation", settings: PRESETS[3]!.settings, score: -100, gdp: 39.5, cost: 43351, band: "Dark Dystopia" },
+  { name: "UBC Capability Future", settings: PRESETS[4]!.settings, score: 46, gdp: 43.5, cost: 35352, band: "Bright Future" },
+  { name: "all Stagnate", settings: guided("stagnate"), score: -67, gdp: 39.5, cost: 43008, band: "Dark Dystopia" },
+  { name: "all Balanced", settings: guided("balanced"), score: -4, gdp: 40.9, cost: 39933, band: "Present Day" },
+  { name: "all Bold", settings: guided("bold"), score: 80, gdp: 44.8, cost: 35764, band: "Golden Abundance" },
 ];
 
 describe("verified scenarios", () => {
@@ -36,7 +32,7 @@ describe("verified scenarios", () => {
     const result = compute(scenario.settings);
     expect(result.score).toBe(scenario.score);
     expect(trillions(result.gdpYear10)).toBe(scenario.gdp);
-    expect(round1(result.costOfBasics)).toBe(scenario.cost);
+    expect(Math.round(result.costOfBasics)).toBe(scenario.cost);
     expect(result.bandName).toBe(scenario.band);
   });
 
@@ -52,7 +48,7 @@ describe("verified scenarios", () => {
 });
 
 describe("gdp and funding identity", () => {
-  it("keeps year-10 GDP equal to $32.0T × (1 + effective growth)^10", () => {
+  it("keeps year-10 GDP equal to $33.056T × (1 + effective growth)^10", () => {
     for (const scenario of NAMED) {
       const result = compute(scenario.settings);
       const rebuilt = GROWTH.gdp0 * (1 + result.effectiveGrowth) ** 10;
@@ -69,10 +65,58 @@ describe("gdp and funding identity", () => {
     }
   });
 
-  it("cuts a 24-hour week with no automation to about $30.6T", () => {
+  it("cuts a 24-hour week with no automation to about $31.6T", () => {
     const result = compute({ ...PRESENT_SETTINGS, workweek: 24 });
-    expect(trillions(result.gdpYear10)).toBe(30.6);
+    expect(trillions(result.gdpYear10)).toBe(31.6);
     expect(result.weeklyFreeTime).toBe(88);
+  });
+});
+
+describe("dollar basket and health", () => {
+  it("starts Cost of Basics at the $42,321 BLS basket and $33.06T GDP", () => {
+    expect(BASKET_TOTAL).toBe(42321);
+    expect(BASKET.shelter + BASKET.transport + BASKET.healthcare + BASKET.groceries + BASKET.energy).toBe(42321);
+    expect(GROWTH.gdp0).toBe(33_056_000_000_000);
+    expect(GROWTH.adults).toBe(271_080_000);
+    const present = compute(PRESENT_SETTINGS);
+    expect(Math.round(present.costOfBasics)).toBe(42321);
+    expect(present.costParts).toEqual({
+      shelter: 15619,
+      rent: 0,
+      transport: 12265,
+      groceries: 6002,
+      healthcare: 6099,
+      energy: 2336,
+    });
+  });
+
+  it("keeps grid-connected home energy at the delivery floor", () => {
+    const result = compute({ ...PRESENT_SETTINGS, solar: 90, buildout: 100 });
+    expect(result.costParts.energy).toBe(COST.energyFloor);
+    expect(result.costParts.energy).toBe(1050);
+  });
+
+  it("passes a larger cash floor into rent when housing is locked, and lets buildout neutralize it", () => {
+    const lockedCash = compute({ ...PRESENT_SETTINGS, floor: 2500, floorType: "cash", buildout: 0 });
+    const lockedCapability = compute({ ...PRESENT_SETTINGS, floor: 2500, floorType: "capability", buildout: 0 });
+    const builtCash = compute({ ...PRESENT_SETTINGS, floor: 2500, floorType: "cash", buildout: 100 });
+    const modestCash = compute({ ...PRESENT_SETTINGS, floor: 1000, floorType: "cash", buildout: 0 });
+    expect(lockedCash.costParts.rent).toBe(2500 * 12 * COST.rentPassThrough);
+    expect(lockedCash.costParts.rent).toBeGreaterThan(modestCash.costParts.rent);
+    expect(lockedCapability.costParts.rent).toBe(0);
+    expect(builtCash.costParts.rent).toBe(0);
+    expect(lockedCash.costOfBasics).toBeGreaterThan(lockedCapability.costOfBasics);
+  });
+
+  it("lowers healthcare and raises the score as health rises, within the stickiness cap", () => {
+    const present = compute(PRESENT_SETTINGS);
+    const high = compute({ ...PRESENT_SETTINGS, health: 100 });
+    expect(high.costParts.healthcare).toBeCloseTo(6099 * (1 - COST.healthCareDrop), 5);
+    expect(high.costOfBasics).toBeLessThan(present.costOfBasics);
+    expect(high.score).toBeGreaterThan(present.score);
+    const drop = 1 - high.costParts.healthcare / BASKET.healthcare;
+    expect(drop).toBeGreaterThanOrEqual(0.35);
+    expect(drop).toBeLessThanOrEqual(0.45);
   });
 });
 
@@ -107,8 +151,8 @@ describe("slider sweep", () => {
                   Number.isFinite(result.score) &&
                   result.score >= -100 &&
                   result.score <= 100 &&
-                  result.costOfBasics >= 40 &&
-                  result.costOfBasics <= 200 &&
+                  result.costOfBasics >= 15000 &&
+                  result.costOfBasics <= 80000 &&
                   result.cleanEnergy >= 0 &&
                   result.cleanEnergy <= 100 &&
                   Number.isFinite(result.gdpYear10);
@@ -139,6 +183,7 @@ describe("monotonic score", () => {
       const base: Settings = {
         solar: 20 + Math.floor(random() * 71),
         robots: 10 + Math.floor(random() * 81),
+        health: Math.floor(random() * 101),
         floor: Math.floor(random() * 2501),
         floorType: "mix",
         buildout: Math.floor(random() * 101),
@@ -190,13 +235,14 @@ describe("sanitize", () => {
     const cleaned = sanitize({
       solar: "85",
       robots: "80",
+      health: "90",
       floor: "2000",
       buildout: "90",
       investment: "5",
       workweek: "32",
       floorType: "mix",
     });
-    expect(compute(cleaned).score).toBe(80);
+    expect(compute(cleaned).score).toBe(87);
   });
 
   it("snaps off-step query values onto the slider", () => {

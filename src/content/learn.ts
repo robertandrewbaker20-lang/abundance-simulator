@@ -7,18 +7,20 @@ export const LEARN_MODULES: LearnModule[] = [
   {
     title: "Real stuff vs. paper dollars",
     paragraphs: [
-      "A bigger number on a check is not the same thing as a better life. What matters is what the dollars buy: shelter, services, goods, food, and energy.",
-      "This model uses a cost-of-basics basket with today's weights: shelter 35.6%, services 25.1%, goods 19.2%, food 13.7%, and energy 6.4%. The index is about 100 today. Lower is better.",
-      "The real floor is the nominal floor divided by that index. If basics get cheaper, the same floor buys more. If they get more expensive, it buys less.",
-      "A cash floor can push rents up when housing is locked. A capability floor does not.",
+      "A bigger number on a check is not the same thing as a better life. What matters is what the dollars buy: shelter, transportation, healthcare, groceries, and home energy.",
+      "Cost of Basics starts from the BLS 2025 middle-income essentials basket: $42,321 a year. Shelter is $15,619, transportation $12,265, direct household healthcare $6,099, groceries $6,002, and home energy $2,336. Lower is better.",
+      "The real floor scales with that basket. If basics get cheaper, the same floor buys more. If they get more expensive, it buys less.",
+      "A cash floor can push rents up when housing is scarce. The rent effect grows with the cash part of the floor and fades as housing buildout rises. A capability floor does not push rents.",
+      "Home energy can fall with solar and storage, but a grid-connected bill still carries delivery charges. This model keeps that slice at about $1,050 a year even at the top of the solar slider.",
     ],
   },
   {
     title: "What Universal High Income means",
     paragraphs: [
       "Universal high income is the idea that abundance could lift everyone's real living standard, not just offer a survival check. This simulator does not assume that happens on its own.",
-      "The floor slider runs from $0 to $2,500 per adult per month. The funding math uses 270 million adults.",
-      "The picture starts from a $32.0 trillion economy. A 1.8% baseline growth path reaches about $38.25 trillion in year 10, in constant 2026 dollars.",
+      "The floor slider runs from $0 to $2,500 per adult per month. The funding math uses 271.08 million adults.",
+      "The picture starts from a $33.06 trillion economy, the FRED reading for Q3 2026. Median household income in 2025 was $87,460. A 1.8% baseline growth path reaches about $39.5 trillion in year 10, in constant 2026 dollars.",
+      "Health is its own lever. Faster diagnosis and wider care access can lower the healthcare slice, but the model caps that drop because billing, rules, and hands-on care do not disappear.",
       "The Abundance Score runs from -100 to +100. Present Day 2026 is 0. The score drives the city. It is an illustration, not a forecast.",
     ],
   },
@@ -43,9 +45,9 @@ export const LEARN_MODULES: LearnModule[] = [
   {
     title: "Shorter workweeks and cash trials",
     paragraphs: [
-      "Weekly free time here is waking hours not spent at paid work: 112 minus the workweek. The slider runs from 24 to 40 hours.",
+      "Weekly free time here is waking hours not spent at paid work: 112 minus the workweek. The slider runs from 24 to 40 hours. The starting point is labeled 40 hr/wk (full-time norm). BLS put average weekly hours for all private employees at 34.4 in November 2026.",
       "Each hour cut from 40 costs 2.5% of output before any help from machines. Robots offset 50% to 95% of that loss, depending on how widely they are adopted.",
-      "A 24-hour week with no extra automation cuts year-10 GDP to about $30.6 trillion. Shorter hours need the robots if the economy is going to pay for them.",
+      "A 24-hour week with no extra automation cuts year-10 GDP to about $31.6 trillion. Shorter hours need the robots if the economy is going to pay for them.",
       "Real-world cash and basic-income trials, including pilots in Finland, Stockton, and Kenya, have paid people a regular amount with no work test. People in those trials generally kept working and used the money on food, bills, and stability. This model does not copy any one trial. It only asks what a floor does when housing is scarce, and when it is not.",
       "The model is deliberately cautious. It does not assume a shorter week is free.",
     ],
@@ -53,7 +55,7 @@ export const LEARN_MODULES: LearnModule[] = [
   {
     title: "How do we pay for it?",
     paragraphs: [
-      "In year 10, in constant 2026 dollars, the floor cost is the monthly floor times 12 times 270 million adults.",
+      "In year 10, in constant 2026 dollars, the floor cost is the monthly floor times 12 times 271.08 million adults.",
       "Public investment is the investment slider times year-10 GDP. The range is 1% to 8% of GDP.",
       "The growth dividend is 17.5% of however much year-10 GDP sits above the baseline path. The remaining gap is the floor cost plus public investment, minus that dividend.",
       "The funding warning lights up when the floor is above $1,500 a month and the gap is above 5% of year-10 GDP. A gap is not a verdict. It is the part that still has to be paid for.",
@@ -68,7 +70,7 @@ export const GLOSSARY: { term: string; meaning: string }[] = [
   },
   {
     term: "Cost of basics",
-    meaning: "An index of shelter, services, goods, food, and energy. About 100 is today. Lower means daily life costs less.",
+    meaning: "The yearly cost of shelter, transportation, healthcare, groceries, and home energy. Today it is $42,321. Lower means daily life costs less.",
   },
   {
     term: "UBI",
@@ -196,5 +198,51 @@ export const MYTHS: MythCard[] = [
         href: "https://www.pew.org/en/research-and-analysis/articles/2026/03/18/austins-surge-of-new-housing-construction-drove-down-rents",
       },
     ],
+  },
+  {
+    id: "health-bills",
+    myth: "AI cuts hospital costs, so patient bills automatically drop.",
+    truth:
+      "U.S. healthcare spending was $5.7 trillion in 2025, $16,667 per person, and 18.5% of GDP, according to CMS. The average employer family premium was $28,303 in 2026, according to KFF. Administrative and billing AI can raise coding intensity and payer denials unless pricing and incentives change.",
+    concern: "A cheaper hospital process does not automatically become a cheaper patient bill.",
+    sources: [
+      {
+        label: "CMS National Health Expenditure Fact Sheet",
+        href: "https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/nhe-fact-sheet",
+      },
+      {
+        label: "KFF 2026 Employer Health Benefits Survey",
+        href: "https://www.kff.org/health-costs/2026-employer-health-benefits-survey/",
+      },
+    ],
+  },
+  {
+    id: "health-scale",
+    myth: "Medical AI scales as fast as consumer software.",
+    truth:
+      "The FDA lists 1,614 Super Intelligence/AI-enabled medical devices through June 2026. 76.2% are radiology devices, and 96.2% were cleared via 510(k). Clinical validation, regulatory review, and scarce reimbursement codes still slow rural clinic adoption.",
+    concern: "A cleared device is not the same thing as a clinic that can buy it, staff it, and get paid for it.",
+    sources: [
+      {
+        label: "FDA list of Super Intelligence-enabled medical devices",
+        href: "https://www.fda.gov/medical-devices/super-intelligence-enabled-medical-devices/list-super-intelligence-enabled-medical-devices",
+      },
+    ],
+  },
+  {
+    id: "health-geo",
+    myth: "Telehealth and telesurgery erase geography.",
+    truth:
+      "Medical licensing remains state-by-state, and remote surgery still requires a local operating room, surgical robot, and backup surgical team on site.",
+    concern: "A video link does not replace the room, the machine, or the people who have to be there if something goes wrong.",
+    sources: [],
+  },
+  {
+    id: "health-robots",
+    myth: "Humanoid robot doctors and nurses are right around the corner.",
+    truth:
+      "Every FDA-cleared surgical robot today, including da Vinci 5, Hugo, and Versius, is surgeon-controlled. Autonomous surgical demos are still lab-stage on tissue, and zero general-purpose humanoid robots are cleared for patient care.",
+    concern: "Factory humanoids and surgeon-guided robots are real. Independent robot clinicians are not cleared for patient care.",
+    sources: [],
   },
 ];
