@@ -2,7 +2,20 @@
 
 import { useState } from "react";
 import { DreamMotif } from "@/components/DreamMotif";
-import { DREAM_BANNER, DREAMS, TRAILS, matchesTrail, type ExploreLink, type TrailId } from "@/content/explore";
+import {
+  DREAM_FILTERS,
+  DREAMS,
+  matchesTrail,
+  type ExploreLink,
+  type TrailId,
+} from "@/content/explore";
+
+const THEME: Record<TrailId, string> = {
+  home: "home",
+  kids: "kids",
+  mind: "far",
+  hard: "town",
+};
 
 export function DreamWall() {
   const [trail, setTrail] = useState<TrailId | "all">("all");
@@ -14,10 +27,11 @@ export function DreamWall() {
         <span />
         <span />
         <span />
+        <span />
+        <span />
       </div>
-      <p className="dream-banner">{DREAM_BANNER}</p>
-      <div className="trails" role="group" aria-label="Pick your rabbit hole">
-        {TRAILS.map((item) => (
+      <div className="trails" role="group" aria-label="Dream trails">
+        {DREAM_FILTERS.map((item) => (
           <button key={item.id} type="button" aria-pressed={trail === item.id} onClick={() => setTrail(item.id)}>
             {item.label}
           </button>
@@ -33,7 +47,7 @@ export function DreamWall() {
       ) : (
         <div className="dream-grid">
           {cards.map((card) => (
-            <article key={card.id} className="dream-card">
+            <article key={card.id} className="dream-card" data-theme={THEME[card.trails[0] ?? "home"]}>
               <DreamMotif id={card.id} />
               <div className="card-top">
                 <h2>{card.title}</h2>

@@ -493,7 +493,7 @@ function EndingCard({
         <p>{tryNext}</p>
       </div>
       <p className="dream-invite ending-dream">
-        The score is one city. The Dream Wall is the family picture those choices are aiming at.
+        The score is one city. The Dream Wall walks through a day those choices could make possible.
       </p>
       <div className="decision-nav">
         <Link className="btn primary dream-cta" href="/dream-wall">

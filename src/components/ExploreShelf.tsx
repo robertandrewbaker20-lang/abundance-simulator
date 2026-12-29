@@ -38,7 +38,7 @@ export function ExploreShelf() {
   return (
     <div className="explore-shelf">
       <p className="dream-invite">
-        The family hopes now live on their own page.{" "}
+        Imagined days, told from inside one household, live on the Dream Wall.{" "}
         <Link href="/dream-wall">Open the Dream Wall</Link>
       </p>
       <div className="trails" role="group" aria-label="Pick your rabbit hole">
