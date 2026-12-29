@@ -1,15 +1,31 @@
-import { BASKET_TOTAL, BANDS } from "@/model/config";
+import { BASKET_TOTAL } from "@/model/config";
 import type { ModelResult } from "@/model/compute";
-import { formatAnnual, formatMoney, formatScore } from "@/lib/format";
+import { dayInTheLife } from "@/model/story";
+import { AnimatedScore } from "@/components/AnimatedScore";
+import { formatAnnual, formatMoney } from "@/lib/format";
 
 export function ResultsPanel({ result }: { result: ModelResult }) {
-  const band = BANDS.find((item) => item.id === result.bandId) ?? BANDS[2]!;
+  const sentences = dayInTheLife(result.input);
   return (
     <section className="results" aria-label="Results">
       <div className="score-block">
         <p className="eyebrow">Abundance Score</p>
-        <p className="score-value">{formatScore(result.score)}</p>
+        <p className="score-value">
+          <AnimatedScore score={result.score} />
+        </p>
         <p className="band-name">{result.bandName}</p>
+        <details className="score-why">
+          <summary>Why this score</summary>
+          <ul>
+            {result.scoreParts.map((part) => (
+              <li key={part.id}>
+                <span>{part.label}</span>
+                <strong>{formatPoints(part.points)}</strong>
+              </li>
+            ))}
+          </ul>
+          <p className="quiet">The funding gap does not lower this score. Floor type does not change it either.</p>
+        </details>
       </div>
 
       <div className="gauges">
@@ -23,12 +39,12 @@ export function ResultsPanel({ result }: { result: ModelResult }) {
           invert
         />
         <Meter
-          label="Household Income & Capability Floor"
+          label="What the floor buys"
           value={result.realFloorAnnual}
           min={0}
           max={36000}
           display={`${formatAnnual(result.realFloorAnnual)} / yr`}
-          hint="Real dollars per adult per year, after the cost of basics."
+          hint="What the floor buys: per adult, per year, in today's prices."
         />
         <Meter
           label="Weekly Free Time"
@@ -50,7 +66,7 @@ export function ResultsPanel({ result }: { result: ModelResult }) {
 
       <article className="day-card" aria-labelledby="day-heading">
         <h2 id="day-heading">A day in the life</h2>
-        {band.sentences.map((sentence) => (
+        {sentences.map((sentence) => (
           <p key={sentence}>{sentence}</p>
         ))}
       </article>
@@ -72,7 +88,7 @@ export function ResultsPanel({ result }: { result: ModelResult }) {
 
       <div className="funding">
         <h2>How it&apos;s paid for</h2>
-        <p className="quiet">Year 10, constant 2026 dollars.</p>
+        <p className="quiet">Year 10, constant 2026 dollars. The remaining gap does not lower the Abundance Score.</p>
         <dl>
           <div>
             <dt>Floor cost</dt>
@@ -143,6 +159,12 @@ function costDelta(cost: number): string {
   const rounded = Math.round(delta * 10) / 10;
   const signed = rounded > 0 ? `+${rounded.toFixed(1)}` : rounded.toFixed(1);
   return `${signed}% vs. today`;
+}
+
+function formatPoints(points: number): string {
+  const rounded = Math.round(points * 10) / 10;
+  if (rounded > 0) return `+${rounded.toFixed(1)}`;
+  return rounded.toFixed(1);
 }
 
 function gapLabel(gap: number, share: number): string {

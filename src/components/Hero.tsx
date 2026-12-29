@@ -5,21 +5,22 @@ export function Hero({
   titleRef,
   onStart,
   onFree,
+  onContinue,
 }: {
   titleRef?: RefObject<HTMLHeadingElement | null>;
   onStart?: () => void;
   onFree?: () => void;
+  onContinue?: () => void;
 }) {
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-frame">
-        <p className="eyebrow">2035 INTERACTIVE MODEL</p>
+        <p className="eyebrow">2036 INTERACTIVE MODEL</p>
         <h1 id="hero-title" tabIndex={-1} ref={titleRef}>
           Abundance Simulator
         </h1>
         <p className="lede">
-          Choose how far to push solar, robots, and a shared floor.
-          The city shows what that future looks like.
+          Make seven choices about energy, robots, housing, health, and who shares the gains. Watch one city change with each one.
         </p>
         {VIDEO_SRC ? (
           <video className="hero-video" controls src={VIDEO_SRC}>
@@ -28,11 +29,16 @@ export function Hero({
         ) : null}
         <div className="hero-actions">
           <button type="button" className="btn primary" onClick={onStart}>
-            Start the 2035 Decisions
+            Start the seven decisions
           </button>
           <button type="button" className="btn secondary" onClick={onFree}>
             Jump straight to Free Play
           </button>
+          {onContinue ? (
+            <button type="button" className="btn secondary" onClick={onContinue}>
+              Continue where you left off
+            </button>
+          ) : null}
         </div>
       </div>
     </section>

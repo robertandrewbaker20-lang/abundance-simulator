@@ -102,7 +102,8 @@ function milestoneChips({
       const share = floor < 500 ? " · unshared" : "";
       chips.push({ id: "robots", label: `Robots ${Math.round(robots)}%${share}` });
     }
-    if (solar >= 60 || solar <= 25) chips.push({ id: "solar", label: "Smoggy grid" });
+    if (solar <= 25) chips.push({ id: "solar", label: "Smoggy grid" });
+    else if (solar >= 60 && buildout < 50) chips.push({ id: "solar", label: "Grid bottleneck" });
     return chips.slice(0, 3);
   }
 
