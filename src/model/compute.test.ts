@@ -17,13 +17,13 @@ function trillions(value: number): number {
 }
 
 const NAMED: { name: string; settings: Settings; score: number; gdp: number; cost: number; band: string }[] = [
-  { name: "Present Day", settings: PRESETS[0]!.settings, score: 0, gdp: 39.5, cost: 42321, band: "Present Day" },
+  { name: "Present Day", settings: PRESETS[0]!.settings, score: 0, gdp: 39.5, cost: 42321, band: "Little Changed" },
   { name: "Golden Abundance", settings: PRESETS[1]!.settings, score: 87, gdp: 45.6, cost: 34889, band: "Golden Abundance" },
   { name: "High-Tech Dystopia", settings: PRESETS[2]!.settings, score: -100, gdp: 43.0, cost: 37024, band: "Dark Dystopia" },
   { name: "Stagnation", settings: PRESETS[3]!.settings, score: -100, gdp: 39.5, cost: 43351, band: "Dark Dystopia" },
   { name: "UBC Capability Future", settings: PRESETS[4]!.settings, score: 46, gdp: 43.5, cost: 35352, band: "Bright Future" },
   { name: "all Stagnate", settings: guided("stagnate"), score: -67, gdp: 39.5, cost: 43008, band: "Dark Dystopia" },
-  { name: "all Balanced", settings: guided("balanced"), score: -4, gdp: 40.9, cost: 39933, band: "Present Day" },
+  { name: "all Balanced", settings: guided("balanced"), score: -4, gdp: 40.9, cost: 39933, band: "Little Changed" },
   { name: "all Bold", settings: guided("bold"), score: 80, gdp: 44.8, cost: 35764, band: "Golden Abundance" },
 ];
 
@@ -254,6 +254,37 @@ describe("sanitize", () => {
   it("replaces a missing input with the present day", () => {
     expect(sanitize(undefined)).toEqual(PRESENT_SETTINGS);
     expect(sanitize(null)).toEqual(PRESENT_SETTINGS);
+  });
+});
+
+describe("score breakdown and guided order", () => {
+  it("lists score parts that add up to the unrounded score path", () => {
+    const result = compute(PRESENT_SETTINGS);
+    expect(result.scoreParts.length).toBeGreaterThan(5);
+    expect(result.score).toBe(0);
+    const stagnation = compute(PRESETS[3]!.settings);
+    expect(stagnation.warnings.map((warning) => warning.id)).toContain("blocked");
+  });
+
+  it("walks all-Bold in the new guided order", () => {
+    expect(GUIDED.map((step) => step.field)).toEqual([
+      "solar",
+      "buildout",
+      "floor",
+      "robots",
+      "health",
+      "investment",
+      "workweek",
+    ]);
+    const settings: Settings = { ...PRESENT_SETTINGS, floorType: "mix" };
+    const scores: number[] = [];
+    for (const step of GUIDED) {
+      const bold = step.choices.find((choice) => choice.id === "bold");
+      if (!bold) throw new Error(step.field);
+      settings[step.field] = bold.value;
+      scores.push(compute(settings).score);
+    }
+    expect(scores).toEqual([-4, 40, 44, 63, 69, 75, 80]);
   });
 });
 

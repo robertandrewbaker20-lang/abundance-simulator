@@ -31,8 +31,8 @@ export const FLOOR_TYPES: { id: FloorType; label: string; hint: string }[] = [
   },
   {
     id: "capability",
-    label: "Capability (UBC)",
-    hint: "Tools, skills, and services. This does not push rents up.",
+    label: "Services and tools",
+    hint: "Training, care, and computing instead of cash. The model assumes this does not raise rents.",
   },
   {
     id: "mix",
@@ -53,7 +53,7 @@ export const SLIDERS: {
 }[] = [
   {
     key: "solar",
-    label: "Solar & Batteries Share",
+    label: "Wind, solar & batteries",
     unit: "% of US electricity",
     min: 20,
     max: 90,
@@ -94,7 +94,7 @@ export const SLIDERS: {
   {
     key: "buildout",
     label: "Housing & Grid Buildout",
-    unit: "buildout effort",
+    unit: "0 means almost nothing gets built. 100 means building flat out. Today is set at 30, which is a model choice",
     min: 0,
     max: 100,
     step: 1,
@@ -146,6 +146,17 @@ export const FREE_PLAY_START: Settings = { ...GUIDED_START };
 
 export type ChoiceId = "stagnate" | "balanced" | "bold";
 
+/** Pass 6A guided order. Old share links without order=2 still use this sequence. */
+export const LEGACY_GUIDED_FIELDS: SliderKey[] = [
+  "solar",
+  "robots",
+  "health",
+  "buildout",
+  "floor",
+  "investment",
+  "workweek",
+];
+
 export const GUIDED: {
   field: SliderKey;
   lever: string;
@@ -154,32 +165,12 @@ export const GUIDED: {
 }[] = [
   {
     field: "solar",
-    lever: "Solar & Batteries Share",
-    sentence: "This sets how much of U.S. electricity comes from solar and batteries.",
+    lever: "Wind, solar & batteries",
+    sentence: "This sets how much of U.S. electricity comes from wind, solar, and batteries.",
     choices: [
-      { id: "stagnate", label: "Stagnate", value: 20, detail: "Leave the grid mostly as it is." },
-      { id: "balanced", label: "Balanced", value: 50, detail: "Build until clean power is about half of electricity." },
-      { id: "bold", label: "Bold Abundance", value: 80, detail: "Make solar and batteries the backbone of the grid." },
-    ],
-  },
-  {
-    field: "robots",
-    lever: "Robot & AI Adoption",
-    sentence: "This sets how much automatable work is done by robots and AI.",
-    choices: [
-      { id: "stagnate", label: "Stagnate", value: 10, detail: "Keep automation near today's pace." },
-      { id: "balanced", label: "Balanced", value: 45, detail: "Let robots take on a large share of automatable tasks." },
-      { id: "bold", label: "Bold Abundance", value: 75, detail: "Deploy robots and AI across most work machines can do." },
-    ],
-  },
-  {
-    field: "health",
-    lever: "Health: AI Diagnostics & Care Access",
-    sentence: "This sets how far faster diagnosis, clinical robotics, and rural care access have spread.",
-    choices: [
-      { id: "stagnate", label: "Stagnate", value: 20, detail: "Leave care access near today's uneven baseline." },
-      { id: "balanced", label: "Balanced", value: 50, detail: "Spread faster diagnosis and clinic access without assuming bills fall on their own." },
-      { id: "bold", label: "Bold Abundance", value: 85, detail: "Push diagnostics and rural access hard, while billing and local surgical backup still matter." },
+      { id: "stagnate", label: "Stagnate", value: 20, detail: "Leave the mix near the model's starting share." },
+      { id: "balanced", label: "Balanced", value: 50, detail: "Build until this cleaner share is about half of electricity." },
+      { id: "bold", label: "Bold Abundance", value: 80, detail: "Make wind, solar, and batteries the backbone of the grid." },
     ],
   },
   {
@@ -195,11 +186,32 @@ export const GUIDED: {
   {
     field: "floor",
     lever: "Income & Capability Floor",
-    sentence: "This sets the monthly income and capability floor for every adult.",
+    sentence:
+      "How much does every adult get each month, in cash or in services, whatever else happens? This is how the gains from automation are shared.",
     choices: [
       { id: "stagnate", label: "Stagnate", value: 0, detail: "Share none of the gains as a floor." },
       { id: "balanced", label: "Balanced", value: 750, detail: "A modest monthly floor for every adult." },
       { id: "bold", label: "Bold Abundance", value: 2000, detail: "A strong floor, still far short of a luxury income." },
+    ],
+  },
+  {
+    field: "robots",
+    lever: "Robot & AI Adoption",
+    sentence: "This sets how much automatable work is done by robots and AI.",
+    choices: [
+      { id: "stagnate", label: "Stagnate", value: 10, detail: "Keep automation near today's pace." },
+      { id: "balanced", label: "Balanced", value: 45, detail: "Let robots take on a large share of automatable tasks." },
+      { id: "bold", label: "Bold Abundance", value: 75, detail: "Deploy robots and AI across most work machines can do." },
+    ],
+  },
+  {
+    field: "health",
+    lever: "Health: AI Diagnostics & Care Access",
+    sentence: "How widely have AI diagnosis, surgical robots, and rural clinics spread?",
+    choices: [
+      { id: "stagnate", label: "Stagnate", value: 20, detail: "Leave care access near today's uneven baseline." },
+      { id: "balanced", label: "Balanced", value: 50, detail: "Spread faster diagnosis and clinic access without assuming bills fall on their own." },
+      { id: "bold", label: "Bold Abundance", value: 85, detail: "Push diagnostics and rural access hard, while billing and local surgical backup still matter." },
     ],
   },
   {
@@ -233,7 +245,7 @@ export const PRESETS: { id: string; label: string; settings: Settings; score: nu
   },
   {
     id: "golden",
-    label: "Golden Abundance 2035",
+    label: "Golden Abundance 2036",
     score: 87,
     settings: {
       solar: 85,
@@ -278,7 +290,7 @@ export const PRESETS: { id: string; label: string; settings: Settings; score: nu
   },
   {
     id: "ubc",
-    label: "UBC Capability Future",
+    label: "Services-First Future",
     score: 46,
     settings: {
       solar: 75,
@@ -435,7 +447,7 @@ export const BANDS: {
   },
   {
     id: "present",
-    name: "Present Day",
+    name: "Little Changed",
     min: -24,
     max: 24,
     sentences: [
@@ -498,10 +510,20 @@ export const WARNINGS = {
     label: "Gains not shared",
     text: "Robots are spreading while the floor stays too low to share the gains.",
   },
+  blocked: {
+    id: "blocked",
+    buildoutAtOrBelow: 10,
+    label: "Building blocked",
+    text: "Housing and grid buildout are near the bottom. A very low score here comes from what is not being built.",
+  },
 } as const;
 
 /** Phase 2 cartoon. Empty on purpose: the page renders no player until a source exists. */
 export const VIDEO_SRC = "";
 
 export const DISCLOSURE =
-  "Illustration Model — Not a Forecast · All figures are estimates based on public data—my best attempt at a project in the art of the possible.";
+  "Illustration Model — Not a Forecast · Starting figures come from public sources. The model's rules are one person's choices.";
+
+export const DISCLOSURE_SHORT = "Illustration Model — Not a Forecast";
+
+export const NUMBERS_CHECKED = "December 29, 2026";

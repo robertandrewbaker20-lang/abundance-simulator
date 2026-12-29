@@ -30,11 +30,14 @@ import {
   type Settings,
 } from "./config";
 
-export type WarningId = "grid" | "housing" | "funding" | "unshared";
+export type WarningId = "grid" | "housing" | "funding" | "unshared" | "blocked";
+
+export type ScorePart = { id: string; label: string; points: number };
 
 export type ModelResult = {
   input: Settings;
   score: number;
+  scoreParts: ScorePart[];
   bandId: BandId;
   bandName: string;
   /** 0 = dystopia, 0.5 = the 2026 city, 1 = abundance. */
@@ -238,16 +241,26 @@ export function compute(input: unknown): ModelResult {
   );
 
   const driver = 0.5 * robotN + 0.5 * solarN;
-  const rawScore =
-    SCORE.weights.robots * robotN +
-    SCORE.weights.solar * solarN +
-    buildoutPoints(settings.buildout) +
-    SCORE.weights.investment * investN +
-    SCORE.weights.leisure * leisureN +
-    SCORE.healthWeight * healthN +
-    SCORE.sharingBonusAtFullFloor * floorN -
-    SCORE.unsharedPenalty * robotN * (1 - floorN) ** 2 -
-    SCORE.bottleneckPenalty * driver * (1 - buildN) ** 2;
+  const scoreParts: ScorePart[] = [
+    { id: "robots", label: "Robots and AI", points: SCORE.weights.robots * robotN },
+    { id: "solar", label: "Wind, solar, and batteries", points: SCORE.weights.solar * solarN },
+    { id: "buildout", label: "Housing and grid buildout", points: buildoutPoints(settings.buildout) },
+    { id: "investment", label: "Public investment", points: SCORE.weights.investment * investN },
+    { id: "leisure", label: "Shorter workweek", points: SCORE.weights.leisure * leisureN },
+    { id: "health", label: "Health access", points: SCORE.healthWeight * healthN },
+    { id: "sharing", label: "Income floor", points: SCORE.sharingBonusAtFullFloor * floorN },
+    {
+      id: "unshared",
+      label: "Automation without a floor",
+      points: -SCORE.unsharedPenalty * robotN * (1 - floorN) ** 2,
+    },
+    {
+      id: "bottleneck",
+      label: "Bottleneck penalty",
+      points: -SCORE.bottleneckPenalty * driver * (1 - buildN) ** 2,
+    },
+  ];
+  const rawScore = scoreParts.reduce((sum, part) => sum + part.points, 0);
 
   const score = clamp(Math.round(rawScore), -100, 100);
   const band = BANDS.find((item) => score >= item.min && score <= item.max) ?? BANDS[2]!;
@@ -279,10 +292,14 @@ export function compute(input: unknown): ModelResult {
   if (settings.robots > WARNINGS.unshared.robotsAbove && settings.floor < WARNINGS.unshared.floorBelow) {
     warnings.push(WARNINGS.unshared);
   }
+  if (settings.buildout <= WARNINGS.blocked.buildoutAtOrBelow) {
+    warnings.push(WARNINGS.blocked);
+  }
 
   return {
     input: settings,
     score,
+    scoreParts,
     bandId: band.id,
     bandName: band.name,
     morph: (score + 100) / 200,
