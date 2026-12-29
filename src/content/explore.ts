@@ -656,6 +656,106 @@ export const DREAMS: DreamCard[] = [
     trails: ["mind"],
     links: [{ label: "Machines of Loving Grace", href: "https://darioamodei.com/essay/machines-of-loving-grace" }],
   },
+  {
+    id: "moon-road",
+    title: "What if a Moon landing felt like the start of a road, not a one-time show?",
+    dream: "A family watches a crew leave Earth, and the flight reads as practice for people living and working farther from home.",
+    breaks:
+      "NASA’s Artemis pages describe a sequence of test flights and a planned landing, not a ticket a household can buy. Life support, cost, and radiation still have to be solved before a Moon trip is ordinary.",
+    trails: ["mind"],
+    links: [{ label: "NASA Artemis", href: "https://www.nasa.gov/humans-in-space/artemis/" }],
+  },
+  {
+    id: "deep-heat",
+    title: "What if heat from deep rock kept the lights on after sunset?",
+    dream: "A town draws firm power from a human-made geothermal reservoir, so the evening does not depend on wind, sun, or a gas plant.",
+    breaks:
+      "The Department of Energy describes enhanced geothermal as a demonstration, with a field lab still proving the method. Drilling cost, water, and the risk of shaking the ground have to come down before this is ordinary power.",
+    trails: ["home"],
+    links: [{ label: "DOE enhanced geothermal", href: "https://www.energy.gov/hgeo/geothermal/enhanced-geothermal-systems" }],
+  },
+  {
+    id: "long-record",
+    title: "What if doctors could study a lifetime of health, not one rushed visit?",
+    dream: "A research record large enough to compare many lives helps scientists ask which habits and treatments actually keep people well for longer.",
+    breaks:
+      "NIH’s All of Us program is collecting data from one million or more people. It is a research program, not a finished longevity treatment, and privacy and fair access have to hold.",
+    trails: ["kids"],
+    links: [{ label: "NIH All of Us", href: "https://www.nih.gov/allofus" }],
+  },
+  {
+    id: "clean-heat",
+    title: "What if the heat that makes steel and cement left far less smoke?",
+    dream: "The factories that pour the bones of cities run on cleaner industrial heat, so a new bridge or apartment block costs the air less.",
+    breaks:
+      "The Department of Energy’s Industrial Heat Shot is a goal, not a finished plant: cost-competitive industrial heat with at least 85% lower emissions by 2035. Cement and steel are named because that heat is hard to replace.",
+    trails: ["hard"],
+    links: [
+      {
+        label: "DOE Industrial Heat Shot",
+        href: "https://www.energy.gov/articles/doe-launches-new-energy-earthshot-cut-industrial-heating-emissions-85-percent",
+      },
+    ],
+  },
+  {
+    id: "near-greens",
+    title: "What if salad greens grew a short trip from the grocery aisle?",
+    dream: "Stacked indoor farms put leafy greens near the people who eat them, using less land and a shorter haul.",
+    breaks:
+      "USDA researchers say leafy greens are the crops that work best indoors, while lighting and climate control are costly, and cereals still suit open fields better. Cheap power and honest prices have to arrive first.",
+    trails: ["home"],
+    links: [{ label: "USDA ARS on vertical farming", href: "https://www.ars.usda.gov/oc/utm/vertical-farming-no-longer-a-futuristic-concept/" }],
+  },
+  {
+    id: "sea-water",
+    title: "What if a dry coast could drink from the sea without harming the bay?",
+    dream: "Desalination turns seawater into a backup supply, so a drought is less of a household emergency.",
+    breaks:
+      "NOAA’s Monterey Bay sanctuary note says desalination removes salt from salty water. Brine discharge and seabed work for intakes need sanctuary authorization. A drought backup still has to clear those rules, and the power to run the plant, before a coast can lean on it.",
+    trails: ["home"],
+    links: [{ label: "NOAA Monterey Bay desalination", href: "https://montereybay.noaa.gov/resourcepro/resmanissues/desalination.html" }],
+  },
+  {
+    id: "exascale",
+    title: "What if the hardest science problems had a machine that could finish the night’s work?",
+    dream: "A national computer lets researchers model a climate, a material, or a treatment at a level of detail a laptop cannot hold.",
+    breaks:
+      "The Department of Energy says Frontier reached 1.1 exaflops in 2022. It is a science instrument, not a household computer. Access, energy, and software still decide who benefits. Everyday abundance from that class of machine is a hope, not a result.",
+    trails: ["mind"],
+    links: [
+      {
+        label: "DOE on Frontier",
+        href: "https://www.energy.gov/science/articles/frontier-doe-supercomputing-launches-exascale-era",
+      },
+    ],
+  },
+  {
+    id: "walk-to-store",
+    title: "What if a child could walk to the corner store without a parent watching the traffic?",
+    dream: "Streets are designed for people walking, rolling, and riding, so a neighborhood feels close even when the city is large.",
+    breaks:
+      "The Federal Highway Administration publishes Complete Streets resources for planning safer streets. That is a design approach, not a finished national street. Right-of-way, parking, and local budgets still have to change block by block.",
+    trails: ["kids"],
+    links: [{ label: "FHWA Complete Streets resources", href: "https://highways.dot.gov/complete-streets/complete-streets-resources" }],
+  },
+  {
+    id: "morning-train",
+    title: "What if San Francisco and Los Angeles were a morning train apart?",
+    dream: "A high-speed line turns a long drive into a trip you can take without giving up the day.",
+    breaks:
+      "California High-Speed Rail describes Phase 1 as a planned 494-mile line from San Francisco to Greater Los Angeles in less than three hours, with construction active on a 119-mile Central Valley segment. Passenger service on the full line is not open yet. Funding, right-of-way, and stations have to finish first.",
+    trails: ["home"],
+    links: [{ label: "California High-Speed Rail", href: "https://hsr.ca.gov/project-overview/" }],
+  },
+  {
+    id: "air-capture",
+    title: "What if a city could pull some of yesterday’s carbon back out of the air?",
+    dream: "Direct air capture plants take carbon dioxide from the sky and lock it away, so cleanup is not only about burning less.",
+    breaks:
+      "The International Energy Agency’s 2022 Direct Air Capture report says plants were operating at a small scale. Capture, storage, and the power to run them have to get much cheaper before this is a climate strategy a city can lean on.",
+    trails: ["hard"],
+    links: [{ label: "IEA Direct Air Capture 2022", href: "https://www.iea.org/reports/direct-air-capture-2022" }],
+  },
 ];
 
 export type ExploreTabId = "real" | "read" | "fiction";
