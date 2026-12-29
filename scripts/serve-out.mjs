@@ -34,6 +34,12 @@ function resolveFile(urlPath) {
 createServer((request, response) => {
   const file = resolveFile(request.url ?? "/");
   if (!file || !file.startsWith(root)) {
+    const missing = join(root, "404.html");
+    if (existsSync(missing)) {
+      response.writeHead(404, { "content-type": "text/html; charset=utf-8" });
+      createReadStream(missing).pipe(response);
+      return;
+    }
     response.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
     response.end("Not found");
     return;
