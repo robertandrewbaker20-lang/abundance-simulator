@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { SiteNav } from "@/components/SiteNav";
-import { DISCLOSURE } from "@/model/config";
+import { DISCLOSURE, DISCLOSURE_SHORT } from "@/model/config";
 
 export function PageFrame({
   title,
@@ -31,7 +31,8 @@ export function PageFrame({
         {children}
       </main>
       <footer className="badge-bar">
-        <p>{DISCLOSURE}</p>
+        <p className="disclosure-full">{DISCLOSURE}</p>
+        <p className="disclosure-short">{DISCLOSURE_SHORT}</p>
       </footer>
     </div>
   );
