@@ -41,7 +41,7 @@ function homeSentence(settings: Settings): string {
     return "Almost nothing new got built, so rent and the wait for a grid hookup still decide who can stay.";
   }
   if (settings.health >= 70 && settings.buildout >= 50) {
-    return "A clinic visit is easier to get, including farther from the big hospitals, and the block looks looked-after.";
+    return "A clinic visit is easier to get, including farther from the big hospitals, and the block looks cared for.";
   }
   if (settings.workweek <= 34) {
     return "The shorter week gives an evening back, if the work still gets done.";

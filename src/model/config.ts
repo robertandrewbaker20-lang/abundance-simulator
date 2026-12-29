@@ -464,7 +464,7 @@ export const BANDS: {
     sentences: [
       "The ride to work is quiet and electric, and the apartment stays warm without a scary bill.",
       "A helper robot finished the laundry during a shorter shift, and the evening is actually free.",
-      "The clinic visit does not wreck the month, and the street outside looks looked-after.",
+      "The clinic visit does not wreck the month, and the street outside looks cared for.",
     ],
   },
   {
