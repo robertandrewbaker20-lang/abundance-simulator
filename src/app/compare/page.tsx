@@ -12,7 +12,7 @@ export default function ComparePage() {
     <PageFrame
       title="Compare two futures"
       lede="Pick two futures, including the one you just built. Each side shows its city, score, and funding gap."
-      scene="present"
+      scene="abundance"
       wide
     >
       <CompareFutures />

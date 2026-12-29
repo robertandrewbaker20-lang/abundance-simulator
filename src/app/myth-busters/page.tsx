@@ -12,12 +12,12 @@ export default function MythBustersPage() {
     <PageFrame
       title="Claims, Checked"
       lede="Ten common claims, from doubters and from boosters. Each card says what holds up, what doesn't, and where the numbers come from."
-      scene="dystopia"
+      scene="present"
       wide
     >
       <div className="myth-grid">
         {MYTHS.map((card) => (
-          <article key={card.id} className="myth-card">
+          <article key={card.id} className="myth-card" data-verdict={card.verdict}>
             <p className="verdict">{card.verdict}</p>
             <h2>{card.myth}</h2>
             <p>{card.lead}</p>

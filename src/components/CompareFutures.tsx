@@ -75,9 +75,21 @@ function FutureColumn({
           floor={settings.floor}
         />
       </div>
-      <p>
-        Abundance Score <strong>{formatScore(result.score)}</strong> · {result.bandName}
+      <p className="compare-score">
+        <span>Abundance Score</span>
+        <strong>{formatScore(result.score)}</strong>
+        <em>{result.bandName}</em>
       </p>
+      <div
+        className="compare-meter"
+        role="meter"
+        aria-label="Abundance Score"
+        aria-valuemin={-100}
+        aria-valuemax={100}
+        aria-valuenow={result.score}
+      >
+        <span style={{ width: `${((result.score + 100) / 200) * 100}%` }} />
+      </div>
       <p>Cost of Basics {formatAnnual(result.costOfBasics)}/yr</p>
       <p>Funding gap {formatMoney(result.funding.gap)}. This gap does not lower the score.</p>
     </section>

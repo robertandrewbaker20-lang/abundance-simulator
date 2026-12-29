@@ -25,7 +25,10 @@ export function PageFrame({
 }) {
   const image = SCENES[scene];
   return (
-    <div className={tone === "dream" ? "app content-app dream-app" : "app content-app"}>
+    <div
+      className={tone === "dream" ? "app content-app dream-app" : "app content-app"}
+      data-scene={scene}
+    >
       <a className="skip" href="#main">
         Skip to content
       </a>

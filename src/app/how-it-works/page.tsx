@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageFrame } from "@/components/PageFrame";
+import { SectionMark } from "@/components/SectionMark";
 import { GLOSSARY, LEARN_MODULES, LEARN_MODULES_ADDED, TRIAL_LINKS } from "@/content/learn";
 import { MODEL_CHOICES, REFERENCE_GROUPS } from "@/content/references";
 import { NUMBERS_CHECKED } from "@/model/config";
@@ -20,8 +21,10 @@ export default function HowItWorksPage() {
         {" · "}
         <Link href="/compare">Compare two futures</Link>
       </p>
-      {[...LEARN_MODULES, ...LEARN_MODULES_ADDED].map((module) => (
+      {[...LEARN_MODULES, ...LEARN_MODULES_ADDED].map((module, index) => (
         <section key={module.title} className="learn-module">
+          <p className="section-index">Section {index + 1}</p>
+          <SectionMark kind="model" />
           <h2>{module.title}</h2>
           {module.paragraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
@@ -38,6 +41,8 @@ export default function HowItWorksPage() {
         </section>
       ))}
       <section className="learn-module">
+        <p className="section-index">Glossary</p>
+        <SectionMark kind="note" />
         <h2>Glossary</h2>
         <dl className="glossary">
           {GLOSSARY.map((entry) => (
@@ -49,6 +54,8 @@ export default function HowItWorksPage() {
         </dl>
       </section>
       <section className="learn-module">
+        <p className="section-index">Model choices</p>
+        <SectionMark kind="model" />
         <h2>Model choices</h2>
         <p>These numbers are choices in the illustration. They are not published measurements.</p>
         <ul>
@@ -61,6 +68,7 @@ export default function HowItWorksPage() {
       </section>
       {REFERENCE_GROUPS.map((group) => (
         <section key={group.title} className="reference-group">
+          <p className="section-index">Sources</p>
           <h2>{group.title}</h2>
           <ul>
             {group.items.map((item) => (
