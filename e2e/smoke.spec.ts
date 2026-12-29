@@ -200,10 +200,13 @@ test("a copied share link restores Golden Abundance", async ({ page, context }) 
   await expect.poll(async () => page.locator(".score-badge strong").innerText()).toBe("+87");
 });
 
-test("myth-buster source links stay readable on the white cards", async ({ page }) => {
+test("myth-buster source links stay readable on the claims cards", async ({ page }) => {
   await page.goto("/myth-busters");
   const link = page.locator(".myth-card a").first();
   await expectHighContrastLink(link);
+  await expect(page.locator(".myth-card h2").first()).toBeVisible();
+  const title = await contrastOf(page.locator(".myth-card h2").first());
+  expect(title.ratio).toBeGreaterThanOrEqual(4.5);
 });
 
 test("explore is a dedicated page with trails, tabs, and health links", async ({ page }) => {
@@ -235,7 +238,10 @@ test("explore is a dedicated page with trails, tabs, and health links", async ({
   await expect(page.getByText("Speculation & Optimism", { exact: true })).toHaveCount(17);
   await expect(page.getByText("$93,870")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Machines of Loving Grace" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "What if a Moon landing felt like the start of a road, not a one-time show?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What if your eighth grader took a class trip to space?" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Hard Data" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "At home" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Farther out" })).toBeVisible();
 
   await page.goto("/explore");
   await page.getByRole("tab", { name: "What's Already Real" }).click();
@@ -330,6 +336,10 @@ test("phone nav stays on one row and the city stays visible while scrolling", as
       links.map((link) => Math.round(link.getBoundingClientRect().top)),
     );
     expect(Math.max(...navTops) - Math.min(...navTops)).toBeLessThanOrEqual(2);
+    await expect(page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Simulator", exact: true })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "What's New" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "How It Works" })).toBeVisible();
+    await expect(page.locator(".site-nav a").filter({ hasText: /^Sim$/ })).toHaveCount(0);
     const brand = await page.locator(".brand").boundingBox();
     expect(brand).not.toBeNull();
     expect(brand!.height).toBeLessThan(32);
@@ -391,24 +401,68 @@ test("leaving the simulator and coming back restores the levers", async ({ page 
   await expect(page.getByRole("slider", { name: /Health: AI Diagnostics/ })).toHaveValue("64");
 });
 
-async function expectHighContrastLink(link: ReturnType<Page["locator"]>) {
-  await expect(link).toBeVisible();
-  const contrast = await link.evaluate((element) => {
-    const color = getComputedStyle(element).color;
-    const match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-    if (!match) return { color, ratio: 0 };
+async function contrastOf(target: ReturnType<Page["locator"]>) {
+  return target.evaluate((element) => {
+    const parse = (value: string) => {
+      const match = value.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?/);
+      if (!match) return null;
+      return { r: Number(match[1]), g: Number(match[2]), b: Number(match[3]), a: match[4] === undefined ? 1 : Number(match[4]) };
+    };
     const channel = (value: number) => {
       const unit = value / 255;
       return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4;
     };
-    const foreground = 0.2126 * channel(Number(match[1])) + 0.7152 * channel(Number(match[2])) + 0.0722 * channel(Number(match[3]));
-    const white = 1;
-    const lighter = Math.max(foreground, white);
-    const darker = Math.min(foreground, white);
-    return { color, ratio: (lighter + 0.05) / (darker + 0.05) };
+    const luminance = (color: { r: number; g: number; b: number }) =>
+      0.2126 * channel(color.r) + 0.7152 * channel(color.g) + 0.0722 * channel(color.b);
+    const blend = (front: { r: number; g: number; b: number; a: number }, back: { r: number; g: number; b: number }) => ({
+      r: front.r * front.a + back.r * (1 - front.a),
+      g: front.g * front.a + back.g * (1 - front.a),
+      b: front.b * front.a + back.b * (1 - front.a),
+    });
+    let background = { r: 11, g: 17, b: 22 };
+    const layers: { r: number; g: number; b: number; a: number }[] = [];
+    let node: HTMLElement | null = element;
+    while (node) {
+      const parsed = parse(getComputedStyle(node).backgroundColor);
+      if (parsed && parsed.a > 0) layers.push(parsed);
+      node = node.parentElement;
+    }
+    for (let index = layers.length - 1; index >= 0; index -= 1) background = blend(layers[index]!, background);
+    const foreground = parse(getComputedStyle(element).color);
+    if (!foreground) return { ratio: 0 };
+    const painted = blend(foreground, background);
+    const lighter = Math.max(luminance(painted), luminance(background));
+    const darker = Math.min(luminance(painted), luminance(background));
+    return { ratio: (lighter + 0.05) / (darker + 0.05) };
   });
-  expect(contrast.color).toBe("rgb(31, 107, 58)");
+}
+
+async function expectHighContrastLink(link: ReturnType<Page["locator"]>) {
+  await expect(link).toBeVisible();
+  const contrast = await contrastOf(link);
   expect(contrast.ratio).toBeGreaterThanOrEqual(4.5);
+}
+
+const CONTRAST_PAGES = ["/dream-wall", "/myth-busters", "/explore", "/how-it-works", "/whats-new", "/compare"] as const;
+
+for (const width of [1280, 390]) {
+  test(`redesigned pages keep readable text at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 780 : 800 });
+    for (const route of CONTRAST_PAGES) {
+      await page.goto(route);
+      const samples = page.locator(
+        ".myth-card h2, .myth-card p, .dream-card h2, .dream-card p, .learn-module h2, .learn-module p, .explore-card h3, .explore-card p, .trails button, .site-nav a, .verdict, .compare-score strong, .page-hero h1, .page-hero p",
+      );
+      const count = await samples.count();
+      expect(count).toBeGreaterThan(3);
+      for (let index = 0; index < Math.min(count, 18); index += 1) {
+        const sample = samples.nth(index);
+        if (!(await sample.isVisible())) continue;
+        const contrast = await contrastOf(sample);
+        expect(contrast.ratio, `${route} sample ${index}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
 }
 
 async function expectNoHorizontalScroll(page: Page) {
