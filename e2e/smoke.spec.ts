@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const ROUTES = ["/", "/whats-new", "/myth-busters", "/explore", "/how-it-works", "/compare", "/learn", "/references"] as const;
+const ROUTES = ["/", "/dream-wall", "/whats-new", "/myth-busters", "/explore", "/how-it-works", "/compare", "/learn", "/references"] as const;
 
 async function morphOf(page: Page): Promise<number> {
   return page.locator(".cityscape").evaluate((element) => {
@@ -50,6 +50,7 @@ test("guided flow reaches free play and the city starts in 2026", async ({ page 
   await expect(page.getByText("Two biggest drivers")).toBeVisible();
   await expect(page.locator(".ending-city .cityscape")).toBeVisible();
   await expect(page.getByRole("link", { name: "Compare two futures" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open the Dream Wall" })).toBeVisible();
   await page.getByRole("button", { name: "Open Free Play" }).click();
   await expect(page.getByRole("heading", { name: "Move any lever" })).toBeVisible();
   await expect(page.getByRole("slider", { name: /Health: AI Diagnostics/ })).toBeVisible();
@@ -229,11 +230,14 @@ test("explore is a dedicated page with trails, tabs, and health links", async ({
   await page.getByRole("tab", { name: "Sci-Fi That Stretches the Brain" }).click();
   await expect(page.getByRole("heading", { name: "The Player of Games" })).toBeVisible();
 
-  await page.getByRole("tab", { name: "The Dream Wall" }).click();
-  await expect(page.getByText("Speculation & Optimism", { exact: true })).toHaveCount(7);
+  await page.getByRole("link", { name: "Open the Dream Wall" }).click();
+  await expect(page.getByRole("heading", { name: "Dream Wall" })).toBeVisible();
+  await expect(page.getByText("Speculation & Optimism", { exact: true })).toHaveCount(17);
   await expect(page.getByText("$93,870")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Machines of Loving Grace" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What if a Moon landing felt like the start of a road, not a one-time show?" })).toBeVisible();
 
+  await page.goto("/explore");
   await page.getByRole("tab", { name: "What's Already Real" }).click();
   await page.getByRole("button", { name: "Hard Data" }).click();
   await expect(page.getByRole("tab", { name: "What's Already Real (6)" })).toHaveAttribute("aria-selected", "true");
@@ -290,6 +294,31 @@ test("score breakdown, restart, reset, and What's New", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "What's New" })).toBeVisible();
   await expect(page.getByText("Posts are coming.")).toBeVisible();
   await expect(page.getByText("Harbor note fixture")).toHaveCount(0);
+});
+
+test("the ending card leads to the Dream Wall", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start the seven decisions" }).click();
+  for (let step = 0; step < 7; step += 1) {
+    await page.getByRole("button", { name: "Bold Abundance" }).click();
+    if (step < 6) await page.getByRole("button", { name: "Next decision" }).click();
+  }
+  await page.getByRole("button", { name: "See your 2036" }).click();
+  await page.getByRole("link", { name: "Open the Dream Wall" }).click();
+  await expect(page).toHaveURL(/\/dream-wall\/?$/);
+  await expect(page.getByRole("heading", { name: "Dream Wall" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Dream Wall" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+});
+
+test("old Explore Dream Wall links still reach the Dream Wall", async ({ page }) => {
+  await page.goto("/explore#dream-wall");
+  await expect(page).toHaveURL(/\/dream-wall\/?$/);
+  await expect(page.getByRole("heading", { name: "Dream Wall" })).toBeVisible();
+  await page.goto("/explore?tab=dream");
+  await expect(page).toHaveURL(/\/dream-wall\/?$/);
 });
 
 test("phone nav stays on one row and the city stays visible while scrolling", async ({ page }) => {

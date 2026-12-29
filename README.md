@@ -16,7 +16,7 @@ People hear two stories at once: that technology will make life abundant, and th
 flowchart TD
   A["Hero: full-bleed abundant city"] -->|Start the seven decisions| B["Backdrop becomes a 2026 cityscape"]
   A -->|Jump straight to Free Play| E["Free-Play Sandbox"]
-  A -.->|nav| L["What's New, Claims, Explore, How It Works"]
+  A -.->|nav| L["Dream Wall, What's New, Claims, Explore, How It Works"]
   B --> C["Guided Mode: 7 decisions"]
   C -->|each choice morphs city and gauges| C
   C --> E
