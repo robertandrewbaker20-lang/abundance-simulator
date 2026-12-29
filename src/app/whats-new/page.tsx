@@ -16,7 +16,10 @@ export default function WhatsNewPage() {
         <a href="/feed.xml">RSS feed</a>
       </p>
       {posts.length === 0 ? (
-        <p>Posts are coming. Nothing is published here yet.</p>
+        <section className="learn-module empty-note">
+          <h2>Posts are coming.</h2>
+          <p>Nothing is published here yet. When a checked note is ready, it will have its own page and a source link.</p>
+        </section>
       ) : (
         posts.map((post) => (
           <article key={post.slug} className="learn-module">
