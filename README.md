@@ -97,7 +97,15 @@ Cost of Basics starts from the BLS 2025 essentials basket of $42,321 a year. GDP
 
 ## Screenshots
 
-The live demo shows the home page, Dream Wall, Claims, Explore, and the phone ending card. This repository does not store screenshot files.
+These compressed images live in [`docs/screenshots`](docs/screenshots). The static export copies `public/` and the built pages, so these files stay out of the deployed site.
+
+![Home page](docs/screenshots/home.jpg)
+
+![Dream Wall](docs/screenshots/dream-wall.jpg)
+
+![Claims](docs/screenshots/claims.jpg)
+
+![Phone ending card](docs/screenshots/phone-ending.jpg)
 
 ## Live demo
 
