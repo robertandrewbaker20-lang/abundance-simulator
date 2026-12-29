@@ -2,7 +2,7 @@
   "name": "abundance-simulator",
   "version": "1.0.0",
   "private": true,
-  "description": "An optimistic, honest illustration of a 2035 abundance future. Not a forecast.",
+  "description": "An optimistic, honest illustration of a 2036 abundance future. Not a forecast.",
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/check-whats-new.mjs && node scripts/write-feed.mjs && next build",

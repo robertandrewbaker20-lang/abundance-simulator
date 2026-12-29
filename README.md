@@ -1,14 +1,16 @@
 # Abundance Simulator
 
-An optimistic, honest picture of a future with abundant AI, solar, batteries, autonomous vehicles, robots, and orbital data centers. Visitors make choices, and a city morphs between a 2026 street, a sunlit abundant city, and a dark dystopia.
+## The problem
+
+People hear two stories at once: that technology will make life abundant, and that it will leave most people behind. Those stories are hard to compare in a spreadsheet. This project turns the tradeoff into one city a visitor can change.
+
+## What I built
+
+Abundance Simulator is a client-side illustration. A visitor makes choices about energy, housing and grid buildout, a household floor, robots, health, public investment, and the workweek. The city morphs among a dark strained scene, a 2026 present, and a sunlit abundant city. Year 10 of the model is 2036.
 
 **Illustration Model — Not a Forecast.**
 
-The score, the gauges, and the funding lines are a teaching tool. Year 10 of the model is 2036. It is not a prediction.
-
-## Why it exists
-
-People hear two stories at once: that technology will make life abundant, and that it will leave most people behind. Both can be true. Abundance shows up when the gains are shared and when housing and the power grid are actually built. This site lets someone feel that tradeoff in one city, instead of in a spreadsheet.
+The score, the gauges, and the funding lines are a teaching tool. They are not a prediction.
 
 ## How it works
 
@@ -23,12 +25,12 @@ flowchart TD
   E -->|presets and all sliders| F["Live results"]
 ```
 
-1. The hero is a full-bleed abundant city with a frosted welcome card. A short video slot stays empty until a source is configured, so it never shows a broken player.
-2. Starting the decisions fades in the present-day photograph: the same spire skyline, elevated rail, and highway as the abundant city and the dystopia.
-3. Seven guided choices set one lever at a time, including health. Each choice updates the city and the gauges. Back is allowed. The floor step also chooses Cash, Services and tools, or Mix.
-4. Free Play unlocks all seven sliders, the floor type, and five presets.
-5. The Abundance Score, from -100 to +100, sets a single CSS variable, `--morph = (score + 100) / 200`. The city crossfades between dystopia, the 2026 present, and abundance. Reduced motion switches without the animation.
-6. Results show the score and band, four gauges, a day-in-the-life card, warning pills, and how the plan is paid for in year 10.
+1. The hero is a full-bleed abundant city with a welcome card.
+2. Starting the decisions shows the present-day city. Seven guided choices set one lever at a time. Back is allowed. The floor step also chooses Cash, Services and tools, or Mix.
+3. Free Play unlocks the seven sliders, the floor type, and the presets.
+4. The Abundance Score runs from -100 to +100. The city crossfades with `--morph = (score + 100) / 200`. Reduced motion switches without the animation.
+5. Results show the score and band, gauges, a day-in-the-life card, warning pills, and how the plan is paid for in year 10. The funding gap is shown and does not lower the score.
+6. Other pages cover the Dream Wall, Claims, Explore, How It Works, Compare, Objections, and About. What's New stays empty until the owner adds a post.
 
 Settings can be shared with a query string. Nothing personal is stored.
 
@@ -39,6 +41,10 @@ Settings can be shared with a query string. Nothing personal is stored.
 - Vitest for the model
 - Playwright for smoke tests
 - Fully client-side. No backend, database, accounts, analytics, or paid services
+
+## What I learned
+
+A single score can make a tradeoff visible, but only if the page also shows what the score leaves out. Cost of Basics, the funding gap, and the Dream Wall sit beside the score so a bright city is not mistaken for a finished plan. The model choices are listed separately from the sourced starting figures.
 
 ## Run it locally
 
@@ -91,7 +97,11 @@ Cost of Basics starts from the BLS 2025 essentials basket of $42,321 a year. GDP
 
 ## Screenshots
 
-Screenshots of the hero, a guided step, and Free Play in the Golden and Dystopia presets — on desktop and on a phone — are attached to the pull request.
+The live demo shows the home page, Dream Wall, Claims, Explore, and the phone ending card. This repository does not store screenshot files.
+
+## Live demo
+
+[https://abundance-simulator.vercel.app/](https://abundance-simulator.vercel.app/)
 
 ## License
 
