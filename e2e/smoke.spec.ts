@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const ROUTES = ["/", "/myth-busters", "/learn", "/explore", "/references"] as const;
+const ROUTES = ["/", "/whats-new", "/myth-busters", "/explore", "/how-it-works", "/learn", "/references"] as const;
 
 async function morphOf(page: Page): Promise<number> {
   return page.locator(".cityscape").evaluate((element) => {
@@ -32,8 +32,8 @@ test("guided flow reaches free play and the city starts in 2026", async ({ page 
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Abundance Simulator" })).toBeVisible();
   await expect(page.locator("video")).toHaveCount(0);
-  await page.getByRole("button", { name: "Start the 2035 Decisions" }).click();
-  await expect(page.getByRole("heading", { name: "Solar & Batteries Share" })).toBeVisible();
+  await page.getByRole("button", { name: "Start the seven decisions" }).click();
+  await expect(page.getByRole("heading", { name: "Wind, solar & batteries" })).toBeVisible();
   await expect(page.locator(".cityscape")).toHaveAttribute("data-scene", "present");
   const start = await morphOf(page);
   expect(start).toBeCloseTo(0.5, 2);
@@ -45,6 +45,9 @@ test("guided flow reaches free play and the city starts in 2026", async ({ page 
     await page.getByRole("button", { name: "Next decision" }).click();
     await page.getByRole("button", { name: "Bold Abundance" }).click();
   }
+  await page.getByRole("button", { name: "See your 2036" }).click();
+  await expect(page.getByRole("heading", { name: /Abundance Score/ })).toBeVisible();
+  await expect(page.getByText("Two biggest drivers")).toBeVisible();
   await page.getByRole("button", { name: "Open Free Play" }).click();
   await expect(page.getByRole("heading", { name: "Move any lever" })).toBeVisible();
   await expect(page.getByRole("slider", { name: /Health: AI Diagnostics/ })).toBeVisible();
@@ -55,12 +58,12 @@ test("skip to free play and morph with a slider and both presets", async ({ page
   await page.getByRole("button", { name: "Jump straight to Free Play" }).click();
   await expect(page.getByRole("heading", { name: "Move any lever" })).toBeVisible();
   await expect(page.getByRole("radio", { name: /^Mix/ })).toBeChecked();
-  await expect(page.getByText("Illustration Model — Not a Forecast")).toHaveCount(1);
+  await expect(page.locator(".badge-bar")).toContainText("Illustration Model — Not a Forecast");
   await expect(page.locator(".meter-top strong").filter({ hasText: "$42,321/yr" })).toBeVisible();
   await expect(page.getByText("0.0% vs. today")).toBeVisible();
   await expect(page.getByText("40 hr/wk (full-time norm)").first()).toBeVisible();
   const before = await morphOf(page);
-  await setRange(page, /Solar & Batteries Share/, "85");
+  await setRange(page, /Wind, solar & batteries/, "85");
   await expect.poll(() => morphOf(page)).not.toBeCloseTo(before, 2);
 
   const costBefore = await page.getByRole("meter", { name: "Cost of Basics" }).getAttribute("aria-valuenow");
@@ -69,7 +72,7 @@ test("skip to free play and morph with a slider and both presets", async ({ page
   await expect.poll(async () => page.getByRole("meter", { name: "Cost of Basics" }).getAttribute("aria-valuenow")).not.toBe(costBefore);
   await expect.poll(async () => page.locator(".score-badge strong").innerText()).not.toBe(scoreBefore);
 
-  await page.getByRole("button", { name: "Golden Abundance 2035" }).click();
+  await page.getByRole("button", { name: "Golden Abundance 2036" }).click();
   await expect(page.locator(".cityscape")).toHaveAttribute("data-scene", "abundance");
   await expect.poll(() => morphOf(page)).toBeGreaterThan(0.8);
 
@@ -80,14 +83,16 @@ test("skip to free play and morph with a slider and both presets", async ({ page
 
 test("myth-busters and learn are dedicated pages", async ({ page }) => {
   await page.goto("/myth-busters");
-  await expect(page.getByRole("heading", { name: "Myth-Busters" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Claims, Checked" })).toBeVisible();
   await expect(page.locator(".page-hero img")).toBeVisible();
   await expect(page.locator(".myth-card")).toHaveCount(10);
-  await expect(page.getByText("17.5 billion gallons")).toBeVisible();
-  await expect(page.getByText(/0\.36 L\/kWh/)).toBeVisible();
-  await expect(page.getByText(/Kepler Communications launched 10 optical-relay satellites/)).toBeVisible();
-  await expect(page.getByText("$28,303")).toBeVisible();
-  await expect(page.getByText("1,614")).toBeVisible();
+  await expect(page.locator(".myth-card").first()).toContainText("17.5 billion gallons");
+  await expect(page.locator(".myth-card").first()).toContainText("0.36 L/kWh");
+  await expect(page.locator(".myth-card").filter({ hasText: "Space and orbital" })).toContainText(
+    "Kepler Communications launched 10 optical-relay satellites",
+  );
+  await expect(page.locator(".myth-card").filter({ hasText: "patient bills" })).toContainText("$28,303");
+  await expect(page.locator(".myth-card").filter({ hasText: "Medical AI scales" })).toContainText("1,614");
   await expect(page.getByRole("link", { name: "Lawrence Berkeley National Laboratory, Dec 2024" })).toHaveAttribute(
     "href",
     "https://eta-publications.lbl.gov/sites/default/files/2024-12/us_data_center_energy_usage_report_lbnl-2001637.pdf",
@@ -103,7 +108,7 @@ test("myth-busters and learn are dedicated pages", async ({ page }) => {
 
 test("guided reload keeps the choice pressed and the next step enabled", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Start the 2035 Decisions" }).click();
+  await page.getByRole("button", { name: "Start the seven decisions" }).click();
   await page.getByRole("button", { name: "Bold Abundance" }).click();
   await expect(page.getByRole("button", { name: "Next decision" })).toBeEnabled();
   await expect.poll(() => page.url()).toContain("solar=80");
@@ -115,11 +120,11 @@ test("guided reload keeps the choice pressed and the next step enabled", async (
 test("view changes move focus to the new heading", async ({ page }) => {
   await page.goto("/");
   expect(new URL(page.url()).search).toBe("");
-  await page.getByRole("button", { name: "Start the 2035 Decisions" }).click();
-  await expect(page.getByRole("heading", { name: "Solar & Batteries Share" })).toBeFocused();
+  await page.getByRole("button", { name: "Start the seven decisions" }).click();
+  await expect(page.getByRole("heading", { name: "Wind, solar & batteries" })).toBeFocused();
   await page.getByRole("button", { name: "Bold Abundance" }).click();
   await page.getByRole("button", { name: "Next decision" }).click();
-  await expect(page.getByRole("heading", { name: "Robot & AI Adoption" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Housing & Grid Buildout" })).toBeFocused();
 });
 
 test("a shared link keeps unknown params and the hash", async ({ page }) => {
@@ -138,12 +143,13 @@ test("phone width does not scroll sideways", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/");
   await expectNoHorizontalScroll(page);
-  await page.getByRole("button", { name: "Start the 2035 Decisions" }).click();
+  await page.getByRole("button", { name: "Start the seven decisions" }).click();
   await expectNoHorizontalScroll(page);
-  const strip = await page.locator(".stage-visual").boundingBox();
+  const strip = await page.locator(".cityscape").boundingBox();
   expect(strip).not.toBeNull();
   expect(strip!.height).toBeGreaterThanOrEqual(176);
   expect(strip!.height).toBeLessThanOrEqual(210);
+  await expect(page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "How It Works" })).toBeVisible();
   await page.getByRole("button", { name: "Bold Abundance" }).click();
   await page.getByRole("button", { name: "Next decision" }).click();
   await expectNoHorizontalScroll(page);
@@ -155,17 +161,17 @@ test("phone width does not scroll sideways", async ({ page }) => {
     .filter({ hasText: "$0 / yr" })
     .evaluate((element) => element.getClientRects().length);
   expect(lines).toBe(1);
-  await page.getByRole("link", { name: "Myth-Busters" }).click();
+  await page.getByRole("link", { name: "Claims" }).click();
   await expect(page.locator(".myth-card")).toHaveCount(10);
   await expectNoHorizontalScroll(page);
 });
 
 test("guided reload on step 2 leaves next disabled until a choice", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Start the 2035 Decisions" }).click();
+  await page.getByRole("button", { name: "Start the seven decisions" }).click();
   await page.getByRole("button", { name: "Bold Abundance" }).click();
   await page.getByRole("button", { name: "Next decision" }).click();
-  await expect(page.getByRole("heading", { name: "Robot & AI Adoption" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Housing & Grid Buildout" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Next decision" })).toBeDisabled();
   await page.reload();
   await expect(page.getByRole("button", { name: "Stagnate" })).toHaveAttribute("aria-pressed", "false");
@@ -178,8 +184,8 @@ test("a copied share link restores Golden Abundance", async ({ page, context }) 
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
   await page.getByRole("button", { name: "Jump straight to Free Play" }).click();
-  await page.getByRole("button", { name: "Golden Abundance 2035" }).click();
-  await expect(page.getByRole("button", { name: "Golden Abundance 2035" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Golden Abundance 2036" }).click();
+  await expect(page.getByRole("button", { name: "Golden Abundance 2036" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Copy share link" }).click();
   await expect(page.getByText("Link copied")).toBeVisible();
   const shared = await page.evaluate(() => navigator.clipboard.readText());
@@ -187,8 +193,8 @@ test("a copied share link restores Golden Abundance", async ({ page, context }) 
   expect(shared).toContain("health=90");
   expect(shared).toContain("floor=2000");
   await page.goto(shared);
-  await expect(page.getByRole("button", { name: "Golden Abundance 2035" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".score-badge strong")).toHaveText("+87");
+  await expect(page.getByRole("button", { name: "Golden Abundance 2036" })).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(async () => page.locator(".score-badge strong").innerText()).toBe("+87");
 });
 
 test("myth-buster source links stay readable on the white cards", async ({ page }) => {
@@ -256,8 +262,10 @@ for (const width of [1280, 360]) {
     for (const route of ROUTES) {
       await page.goto(route);
       await expect(page.getByRole("navigation", { name: "Pages" })).toBeVisible();
-      await expect(page.getByRole("link", { name: "References" })).toBeVisible();
-      await expect(page.getByText("Illustration Model — Not a Forecast · All figures are estimates")).toHaveCount(1);
+      await expect(page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "How It Works" })).toBeVisible();
+      await expect(page.locator(".disclosure-short, .disclosure-full").locator("visible=true")).toContainText(
+        "Illustration Model — Not a Forecast",
+      );
       if (route !== "/") await expect(page.locator(".page-hero img")).toBeVisible();
       await expectNoHorizontalScroll(page);
     }
@@ -265,19 +273,37 @@ for (const width of [1280, 360]) {
   });
 }
 
+test("score breakdown, restart, reset, and What's New", async ({ page }) => {
+  await page.goto("/?view=free");
+  await page.getByText("Why this score").click();
+  await expect(page.getByText("Wind, solar, and batteries")).toBeVisible();
+  await expect(page.getByText("The funding gap does not lower this score.")).toBeVisible();
+  await page.getByRole("button", { name: "Golden Abundance 2036" }).click();
+  await page.getByRole("button", { name: "Reset to today" }).click();
+  await expect(page.getByRole("slider", { name: /Wind, solar & batteries/ })).toHaveValue("20");
+  await page.getByRole("button", { name: "Restart guided path" }).click();
+  await expect(page.getByRole("heading", { name: "Wind, solar & batteries" })).toBeVisible();
+
+  await page.goto("/whats-new");
+  await expect(page.getByRole("heading", { name: "What's New" })).toBeVisible();
+  await expect(page.getByText("Posts are coming.")).toBeVisible();
+});
+
 test("leaving the simulator and coming back restores the levers", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Jump straight to Free Play" }).click();
-  await setRange(page, /Solar & Batteries Share/, "77");
+  await setRange(page, /Wind, solar & batteries/, "77");
   await setRange(page, /Health: AI Diagnostics/, "64");
-  await expect(page.getByRole("slider", { name: /Solar & Batteries Share/ })).toHaveValue("77");
-  await page.getByRole("link", { name: "Myth-Busters" }).click();
-  await expect(page.getByRole("heading", { name: "Myth-Busters" })).toBeVisible();
-  await page.getByRole("link", { name: "References" }).click();
-  await expect(page.getByRole("heading", { name: "References" })).toBeVisible();
+  await expect(page.getByRole("slider", { name: /Wind, solar & batteries/ })).toHaveValue("77");
+  await page.getByRole("link", { name: "Claims" }).click();
+  await expect(page.getByRole("heading", { name: "Claims, Checked" })).toBeVisible();
+  await page.getByRole("link", { name: "How It Works" }).click();
+  await expect(page.getByRole("heading", { name: "How It Works" })).toBeVisible();
   await page.getByRole("link", { name: "Simulator", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Abundance Simulator" })).toBeVisible();
+  await page.getByRole("button", { name: "Continue where you left off" }).click();
   await expect(page.getByRole("heading", { name: "Move any lever" })).toBeVisible();
-  await expect(page.getByRole("slider", { name: /Solar & Batteries Share/ })).toHaveValue("77");
+  await expect(page.getByRole("slider", { name: /Wind, solar & batteries/ })).toHaveValue("77");
   await expect(page.getByRole("slider", { name: /Health: AI Diagnostics/ })).toHaveValue("64");
 });
 
@@ -297,7 +323,7 @@ async function expectHighContrastLink(link: ReturnType<Page["locator"]>) {
     const darker = Math.min(foreground, white);
     return { color, ratio: (lighter + 0.05) / (darker + 0.05) };
   });
-  expect(contrast.color).toBe("rgb(29, 78, 216)");
+  expect(contrast.color).toBe("rgb(31, 107, 58)");
   expect(contrast.ratio).toBeGreaterThanOrEqual(4.5);
 }
 

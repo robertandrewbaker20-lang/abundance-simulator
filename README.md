@@ -4,7 +4,7 @@ An optimistic, honest picture of a future with abundant AI, solar, batteries, au
 
 **Illustration Model — Not a Forecast.**
 
-The score, the gauges, and the funding lines are a teaching tool. They are not a prediction of 2035.
+The score, the gauges, and the funding lines are a teaching tool. Year 10 of the model is 2036. It is not a prediction.
 
 ## Why it exists
 
@@ -14,7 +14,7 @@ People hear two stories at once: that technology will make life abundant, and th
 
 ```mermaid
 flowchart TD
-  A["Hero: full-bleed abundant city"] -->|Start the 2035 Decisions| B["Backdrop becomes a 2026 cityscape"]
+  A["Hero: full-bleed abundant city"] -->|Start the seven decisions| B["Backdrop becomes a 2026 cityscape"]
   A -->|Jump straight to Free Play| E["Free-Play Sandbox"]
   A -.->|nav| L["Learn, Myth-Busters, Explore, References"]
   B --> C["Guided Mode: 7 decisions"]
@@ -70,10 +70,10 @@ Cost of Basics starts from the BLS 2025 essentials basket of $42,321 a year. GDP
 | Scenario | Score |
 | --- | --- |
 | Present Day 2026 | 0 |
-| Golden Abundance 2035 | +87 |
+| Golden Abundance 2036 | +87 |
 | High-Tech Dystopia | -100 |
 | Stagnation & Bottlenecks | -100 |
-| UBC Capability Future | +46 |
+| Services-First Future | +46 |
 | All guided choices Stagnate | -67 |
 | All guided choices Balanced | -4 |
 | All guided choices Bold Abundance | +80 |
