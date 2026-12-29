@@ -1,10 +1,10 @@
-import { BASKET_TOTAL } from "@/model/config";
 import type { ModelResult } from "@/model/compute";
 import { dayInTheLife } from "@/model/story";
 import { AnimatedScore } from "@/components/AnimatedScore";
-import { formatAnnual, formatMoney } from "@/lib/format";
+import { GaugeStrip } from "@/components/GaugeStrip";
+import { formatMoney } from "@/lib/format";
 
-export function ResultsPanel({ result }: { result: ModelResult }) {
+export function ResultsPanel({ result, showGauges = true }: { result: ModelResult; showGauges?: boolean }) {
   const sentences = dayInTheLife(result.input);
   return (
     <section className="results" aria-label="Results">
@@ -28,41 +28,7 @@ export function ResultsPanel({ result }: { result: ModelResult }) {
         </details>
       </div>
 
-      <div className="gauges">
-        <Meter
-          label="Cost of Basics"
-          value={result.costOfBasics}
-          min={20000}
-          max={70000}
-          display={`${formatAnnual(result.costOfBasics)}/yr`}
-          hint={`${costDelta(result.costOfBasics)}. Today is ${formatAnnual(BASKET_TOTAL)}/yr. Lower is better.`}
-          invert
-        />
-        <Meter
-          label="What the floor buys"
-          value={result.realFloorAnnual}
-          min={0}
-          max={36000}
-          display={`${formatAnnual(result.realFloorAnnual)} / yr`}
-          hint="What the floor buys: per adult, per year, in today's prices."
-        />
-        <Meter
-          label="Weekly Free Time"
-          value={result.weeklyFreeTime}
-          min={72}
-          max={88}
-          display={`${result.weeklyFreeTime} hrs`}
-          hint="Waking hours per week not at paid work."
-        />
-        <Meter
-          label="Clean Energy & Environment"
-          value={result.cleanEnergy}
-          min={0}
-          max={100}
-          display={result.cleanEnergy.toFixed(0)}
-          hint="0 to 100. Higher means a cleaner system."
-        />
-      </div>
+      {showGauges ? <GaugeStrip result={result} /> : null}
 
       <article className="day-card" aria-labelledby="day-heading">
         <h2 id="day-heading">A day in the life</h2>
@@ -110,55 +76,6 @@ export function ResultsPanel({ result }: { result: ModelResult }) {
       </div>
     </section>
   );
-}
-
-function Meter({
-  label,
-  value,
-  min,
-  max,
-  display,
-  hint,
-  invert = false,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  display: string;
-  hint: string;
-  invert?: boolean;
-}) {
-  const span = max - min;
-  const raw = span <= 0 ? 0 : Math.min(100, Math.max(0, ((value - min) / span) * 100));
-  const pct = invert ? 100 - raw : raw;
-  return (
-    <div className="meter">
-      <div className="meter-top">
-        <span>{label}</span>
-        <strong>{display}</strong>
-      </div>
-      <div
-        className="meter-track"
-        role="meter"
-        aria-valuemin={min}
-        aria-valuemax={max}
-        aria-valuenow={Math.round(value)}
-        aria-valuetext={`${display}. ${hint}`}
-        aria-label={label}
-      >
-        <span style={{ width: `${pct}%` }} />
-      </div>
-      <p className="hint">{hint}</p>
-    </div>
-  );
-}
-
-function costDelta(cost: number): string {
-  const delta = (cost / BASKET_TOTAL - 1) * 100;
-  const rounded = Math.round(delta * 10) / 10;
-  const signed = rounded > 0 ? `+${rounded.toFixed(1)}` : rounded.toFixed(1);
-  return `${signed}% vs. today`;
 }
 
 function formatPoints(points: number): string {

@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { BASKET, BASKET_TOTAL, COST, GUIDED, GROWTH, PRESETS, PRESENT_SETTINGS, SLIDERS, type ChoiceId, type Settings } from "./config";
+import {
+  BASKET,
+  BASKET_TOTAL,
+  COST,
+  GUIDED,
+  GROWTH,
+  PRESETS,
+  PRESENT_SETTINGS,
+  SLIDERS,
+  buildoutLabel,
+  healthLabel,
+  type ChoiceId,
+  type Settings,
+} from "./config";
 import { compute, sanitize } from "./compute";
 
 function guided(choice: ChoiceId): Settings {
@@ -315,5 +328,30 @@ describe("warning rules", () => {
 
     const justAbove = compute({ ...PRESENT_SETTINGS, buildout: 31, floor: 750, floorType: "cash" });
     expect(justAbove.warnings.map((warning) => warning.id)).not.toContain("housing");
+  });
+
+  it("warns when a free-play mix lands on -100 without another warning", () => {
+    const result = compute({
+      ...PRESENT_SETTINGS,
+      solar: 50,
+      robots: 30,
+      buildout: 11,
+      health: 0,
+      investment: 1,
+      workweek: 24,
+    });
+    expect(result.score).toBe(-100);
+    expect(result.warnings.map((warning) => warning.id)).toContain("floor");
+  });
+});
+
+describe("named buildout and health labels", () => {
+  it("keeps the model numbers and names the ranges", () => {
+    expect(buildoutLabel(30)).toBe("Slow building (30)");
+    expect(buildoutLabel(10)).toBe("Almost nothing built (10)");
+    expect(healthLabel(20)).toBe("Uneven access (20)");
+    expect(healthLabel(85)).toBe("Broad access (85)");
+    expect(SLIDERS.find((slider) => slider.key === "buildout")?.present).toBe(30);
+    expect(SLIDERS.find((slider) => slider.key === "health")?.present).toBe(20);
   });
 });

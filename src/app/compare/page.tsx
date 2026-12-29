@@ -4,12 +4,17 @@ import { CompareFutures } from "@/components/CompareFutures";
 
 export const metadata: Metadata = {
   title: "Compare two futures",
-  description: "Put two preset futures side by side and see the score, the cost of basics, and the funding gap.",
+  description: "Put two futures side by side, including the one you just built, and see each city, score, and funding gap.",
 };
 
 export default function ComparePage() {
   return (
-    <PageFrame title="Compare two futures" lede="Pick two presets. The score, the basics, and the funding gap sit side by side.">
+    <PageFrame
+      title="Compare two futures"
+      lede="Pick two futures, including the one you just built. Each side shows its city, score, and funding gap."
+      scene="present"
+      wide
+    >
       <CompareFutures />
     </PageFrame>
   );

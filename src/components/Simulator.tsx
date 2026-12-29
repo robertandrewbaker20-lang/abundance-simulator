@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Cityscape } from "@/components/Cityscape";
+import { GaugeStrip } from "@/components/GaugeStrip";
 import { Hero } from "@/components/Hero";
 import { ResultsPanel } from "@/components/ResultsPanel";
 import { SiteNav } from "@/components/SiteNav";
@@ -30,7 +32,7 @@ import { parseShareParams, serializeShareParams, SHARE_QUERY_KEYS, type ShareVie
 
 type FreeEntry = "guided" | "present" | "shared";
 
-export function Simulator() {
+export function Simulator({ latestPost = null }: { latestPost?: { title: string; slug: string } | null }) {
   const params = useSearchParams();
   const initial = useMemo(() => parseShareParams(params), [params]);
   const [view, setView] = useState<ShareView>(initial.view);
@@ -46,6 +48,7 @@ export function Simulator() {
   const skipFocus = useRef(true);
   const restored = useRef(false);
   const historyReady = useRef(false);
+  const historyKey = useRef("");
   const bandRef = useRef(initial.view === "hero" ? "" : compute(initial.settings).bandId);
   const [announcement, setAnnouncement] = useState("");
 
@@ -92,8 +95,12 @@ export function Simulator() {
       setPicked(shared.picked);
       setFinished(false);
     }
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+    function onHistory(event: PopStateEvent) {
+      onPop();
+      setFinished(Boolean(event.state && typeof event.state === "object" && "finished" in event.state && event.state.finished));
+    }
+    window.addEventListener("popstate", onHistory);
+    return () => window.removeEventListener("popstate", onHistory);
   }, []);
 
   useEffect(() => {
@@ -103,25 +110,43 @@ export function Simulator() {
   useEffect(() => {
     const currentParams = new URLSearchParams(window.location.search);
     const hash = window.location.hash;
+    const key = `${view}:${step}:${finished ? "1" : "0"}`;
     if (view === "hero") {
-      const hadShare = SHARE_QUERY_KEYS.some((key) => currentParams.has(key));
+      const hadShare = SHARE_QUERY_KEYS.some((keyName) => currentParams.has(keyName));
       if (!hadShare) return;
-      for (const key of SHARE_QUERY_KEYS) currentParams.delete(key);
+      for (const keyName of SHARE_QUERY_KEYS) currentParams.delete(keyName);
       const query = currentParams.toString();
-      window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}${hash}`);
+      const heroUrl = `${window.location.pathname}${query ? `?${query}` : ""}${hash}`;
+      if (!historyReady.current) {
+        historyReady.current = true;
+        historyKey.current = key;
+        window.history.replaceState({ finished: false }, "", heroUrl);
+      } else if (historyKey.current !== key) {
+        historyKey.current = key;
+        window.history.pushState({ finished: false }, "", heroUrl);
+      } else {
+        window.history.replaceState({ finished: false }, "", heroUrl);
+      }
       return;
     }
     const next = serializeShareParams(currentParams, { view, step, settings, picked });
     const url = `${window.location.pathname}?${next.toString()}${hash}`;
-    if (`${window.location.pathname}${window.location.search}${hash}` !== url) {
-      if (!historyReady.current) {
-        historyReady.current = true;
-        window.history.replaceState(null, "", url);
-      } else {
-        window.history.pushState(null, "", url);
-      }
+    const state = { finished };
+    if (!historyReady.current) {
+      historyReady.current = true;
+      historyKey.current = key;
+      window.history.replaceState(state, "", url);
+      return;
     }
-  }, [settings, view, step, picked]);
+    if (historyKey.current !== key) {
+      historyKey.current = key;
+      window.history.pushState(state, "", url);
+      return;
+    }
+    if (`${window.location.pathname}${window.location.search}${hash}` !== url) {
+      window.history.replaceState(state, "", url);
+    }
+  }, [settings, view, step, picked, finished]);
 
   function startGuided() {
     setSettings(GUIDED_START);
@@ -216,10 +241,12 @@ export function Simulator() {
             onStart={startGuided}
             onFree={jumpToFreePlay}
             onContinue={canContinue ? continueSession : undefined}
+            latestPost={latestPost}
           />
         ) : finished ? (
           <EndingCard
             result={result}
+            settings={settings}
             titleRef={titleRef}
             copyState={copyState}
             onShare={copyShareLink}
@@ -233,18 +260,25 @@ export function Simulator() {
         ) : (
           <div className="stage">
             <div className="stage-visual">
-              <Cityscape
-                morph={result.morph}
-                bandId={result.bandId}
-                solar={settings.solar}
-                robots={settings.robots}
-                buildout={settings.buildout}
-                investment={settings.investment}
-                workweek={settings.workweek}
-                floor={settings.floor}
-              />
-              <ScoreBadge result={result} />
-              <p className="city-caption">One imagined city, shown three ways</p>
+              <div className="city-frame">
+                <Cityscape
+                  morph={result.morph}
+                  bandId={result.bandId}
+                  solar={settings.solar}
+                  robots={settings.robots}
+                  buildout={settings.buildout}
+                  investment={settings.investment}
+                  workweek={settings.workweek}
+                  floor={settings.floor}
+                />
+                <ScoreBadge result={result} />
+                <p className="city-caption">One imagined city, shown three ways</p>
+              </div>
+              {view === "free" ? (
+                <div className="stage-gauges">
+                  <GaugeStrip result={result} compact />
+                </div>
+              ) : null}
             </div>
             <div className="stage-controls">
               {view === "guided" ? (
@@ -378,9 +412,17 @@ export function Simulator() {
                     {copyState === "copied" ? <p role="status">Link copied</p> : null}
                     {copyState === "failed" ? <p role="status">Copy the address bar instead.</p> : null}
                   </div>
+                  <p className="latest-note">
+                    <Link href="/compare">Compare two futures</Link>
+                  </p>
+                  {latestPost ? (
+                    <p className="latest-note">
+                      Latest note: <Link href={`/whats-new/${latestPost.slug}/`}>{latestPost.title}</Link>
+                    </p>
+                  ) : null}
                 </section>
               )}
-              <ResultsPanel result={result} />
+              <ResultsPanel result={result} showGauges={view !== "free"} />
             </div>
           </div>
         )}
@@ -396,6 +438,7 @@ export function Simulator() {
 
 function EndingCard({
   result,
+  settings,
   titleRef,
   copyState,
   onShare,
@@ -403,6 +446,7 @@ function EndingCard({
   onRestart,
 }: {
   result: ModelResult;
+  settings: Settings;
   titleRef: React.RefObject<HTMLHeadingElement | null>;
   copyState: "idle" | "copied" | "failed";
   onShare: () => void;
@@ -421,16 +465,33 @@ function EndingCard({
         Abundance Score {formatScore(result.score)}
       </h1>
       <p className="band-name">{result.bandName}</p>
-      <h2>Two biggest drivers</h2>
-      <ul>
-        {drivers.map((part) => (
-          <li key={part.id}>
-            {part.label}: {part.points > 0 ? "+" : ""}
-            {part.points.toFixed(1)}
-          </li>
-        ))}
-      </ul>
-      <p>{tryNext}</p>
+      <div className="ending-city">
+        <Cityscape
+          morph={result.morph}
+          bandId={result.bandId}
+          solar={settings.solar}
+          robots={settings.robots}
+          buildout={settings.buildout}
+          investment={settings.investment}
+          workweek={settings.workweek}
+          floor={settings.floor}
+        />
+      </div>
+      <div className="ending-summary">
+        <h2>Two biggest drivers</h2>
+        <div className="ending-drivers">
+          {drivers.map((part) => (
+            <div key={part.id} className="ending-driver">
+              <span>{part.label}</span>
+              <strong>
+                {part.points > 0 ? "+" : ""}
+                {part.points.toFixed(1)}
+              </strong>
+            </div>
+          ))}
+        </div>
+        <p>{tryNext}</p>
+      </div>
       <div className="decision-nav">
         <button type="button" className="btn primary" onClick={onShare}>
           Share this future
@@ -438,6 +499,9 @@ function EndingCard({
         <button type="button" className="btn secondary" onClick={onFreePlay}>
           Open Free Play
         </button>
+        <Link className="btn secondary" href="/compare">
+          Compare two futures
+        </Link>
         <button type="button" className="btn secondary" onClick={onRestart}>
           Restart guided path
         </button>

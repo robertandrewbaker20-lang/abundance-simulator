@@ -37,7 +37,7 @@ export const FLOOR_TYPES: { id: FloorType; label: string; hint: string }[] = [
   {
     id: "mix",
     label: "Mix",
-    hint: "Half cash, half capability. The default in guided mode and free play.",
+    hint: "Half cash, half services and tools. The default in guided mode and free play.",
   },
 ];
 
@@ -79,11 +79,11 @@ export const SLIDERS: {
     max: 100,
     step: 1,
     present: 20,
-    format: (value) => `${Math.round(value)}`,
+    format: (value) => healthLabel(value),
   },
   {
     key: "floor",
-    label: "Income & Capability Floor",
+    label: "Income floor",
     unit: "per adult per month",
     min: 0,
     max: 2500,
@@ -94,12 +94,12 @@ export const SLIDERS: {
   {
     key: "buildout",
     label: "Housing & Grid Buildout",
-    unit: "0 means almost nothing gets built. 100 means building flat out. Today is set at 30, which is a model choice",
+    unit: "model index for homes and the grid",
     min: 0,
     max: 100,
     step: 1,
     present: 30,
-    format: (value) => `${Math.round(value)}`,
+    format: (value) => buildoutLabel(value),
   },
   {
     key: "investment",
@@ -185,7 +185,7 @@ export const GUIDED: {
   },
   {
     field: "floor",
-    lever: "Income & Capability Floor",
+    lever: "Income floor",
     sentence:
       "How much does every adult get each month, in cash or in services, whatever else happens? This is how the gains from automation are shared.",
     choices: [
@@ -516,6 +516,11 @@ export const WARNINGS = {
     label: "Building blocked",
     text: "Housing and grid buildout are near the bottom. A very low score here comes from what is not being built.",
   },
+  floor: {
+    id: "floor",
+    label: "Score at the bottom",
+    text: "This combination lands at the bottom of the score. The levers are stacked against the household even though no single warning rule fired.",
+  },
 } as const;
 
 /** Phase 2 cartoon. Empty on purpose: the page renders no player until a source exists. */
@@ -526,4 +531,20 @@ export const DISCLOSURE =
 
 export const DISCLOSURE_SHORT = "Illustration Model — Not a Forecast";
 
-export const NUMBERS_CHECKED = "December 29, 2026";
+export const NUMBERS_CHECKED = "December 28, 2026";
+
+export function buildoutLabel(value: number): string {
+  const amount = Math.round(value);
+  if (amount <= 15) return `Almost nothing built (${amount})`;
+  if (amount <= 40) return `Slow building (${amount})`;
+  if (amount <= 70) return `Steady building (${amount})`;
+  return `Building flat out (${amount})`;
+}
+
+export function healthLabel(value: number): string {
+  const amount = Math.round(value);
+  if (amount <= 15) return `Limited access (${amount})`;
+  if (amount <= 35) return `Uneven access (${amount})`;
+  if (amount <= 65) return `Wider access (${amount})`;
+  return `Broad access (${amount})`;
+}

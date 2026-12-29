@@ -30,7 +30,7 @@ import {
   type Settings,
 } from "./config";
 
-export type WarningId = "grid" | "housing" | "funding" | "unshared" | "blocked";
+export type WarningId = "grid" | "housing" | "funding" | "unshared" | "blocked" | "floor";
 
 export type ScorePart = { id: string; label: string; points: number };
 
@@ -294,6 +294,9 @@ export function compute(input: unknown): ModelResult {
   }
   if (settings.buildout <= WARNINGS.blocked.buildoutAtOrBelow) {
     warnings.push(WARNINGS.blocked);
+  }
+  if (score === -100 && warnings.length === 0) {
+    warnings.push(WARNINGS.floor);
   }
 
   return {

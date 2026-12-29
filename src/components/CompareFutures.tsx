@@ -1,20 +1,38 @@
 "use client";
 
-import { useState } from "react";
-import { PRESETS } from "@/model/config";
+import { useEffect, useState } from "react";
+import { Cityscape } from "@/components/Cityscape";
+import { PRESETS, type Settings } from "@/model/config";
 import { compute } from "@/model/compute";
+import { readSessionState } from "@/lib/sessionState";
 import { formatAnnual, formatMoney, formatScore } from "@/lib/format";
 
+type Choice = { id: string; label: string; settings: Settings };
+
 export function CompareFutures() {
-  const [leftId, setLeftId] = useState(PRESETS[0]!.id);
-  const [rightId, setRightId] = useState(PRESETS[1]!.id);
-  const left = PRESETS.find((preset) => preset.id === leftId) ?? PRESETS[0]!;
-  const right = PRESETS.find((preset) => preset.id === rightId) ?? PRESETS[1]!;
+  const [current, setCurrent] = useState<Settings | null>(null);
+  const [leftId, setLeftId] = useState("present");
+  const [rightId, setRightId] = useState("golden");
+
+  useEffect(() => {
+    const saved = readSessionState();
+    if (saved) {
+      setCurrent(saved.settings);
+      setLeftId("current");
+    }
+  }, []);
+
+  const choices: Choice[] = [
+    ...(current ? [{ id: "current", label: "Your current future", settings: current }] : []),
+    ...PRESETS.map((preset) => ({ id: preset.id, label: preset.label, settings: preset.settings })),
+  ];
+  const left = choices.find((choice) => choice.id === leftId) ?? choices[0]!;
+  const right = choices.find((choice) => choice.id === rightId) ?? choices[1] ?? choices[0]!;
 
   return (
     <div className="compare-grid">
-      <FutureColumn label="First future" value={leftId} onChange={setLeftId} preset={left} />
-      <FutureColumn label="Second future" value={rightId} onChange={setRightId} preset={right} />
+      <FutureColumn label="First future" value={left.id} choices={choices} onChange={setLeftId} settings={left.settings} />
+      <FutureColumn label="Second future" value={right.id} choices={choices} onChange={setRightId} settings={right.settings} />
     </div>
   );
 }
@@ -22,27 +40,41 @@ export function CompareFutures() {
 function FutureColumn({
   label,
   value,
+  choices,
   onChange,
-  preset,
+  settings,
 }: {
   label: string;
   value: string;
+  choices: Choice[];
   onChange: (id: string) => void;
-  preset: (typeof PRESETS)[number];
+  settings: Settings;
 }) {
-  const result = compute(preset.settings);
+  const result = compute(settings);
   return (
     <section className="myth-card">
       <label>
         {label}
-        <select value={value} onChange={(event) => onChange(event.target.value)}>
-          {PRESETS.map((item) => (
+        <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
+          {choices.map((item) => (
             <option key={item.id} value={item.id}>
               {item.label}
             </option>
           ))}
         </select>
       </label>
+      <div className="compare-city">
+        <Cityscape
+          morph={result.morph}
+          bandId={result.bandId}
+          solar={settings.solar}
+          robots={settings.robots}
+          buildout={settings.buildout}
+          investment={settings.investment}
+          workweek={settings.workweek}
+          floor={settings.floor}
+        />
+      </div>
       <p>
         Abundance Score <strong>{formatScore(result.score)}</strong> · {result.bandName}
       </p>

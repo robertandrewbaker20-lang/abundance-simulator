@@ -10,7 +10,7 @@ export const LEARN_MODULES: LearnModule[] = [
       "A bigger number on a check is not the same thing as a better life. What matters is what the dollars buy: shelter, transportation, healthcare, groceries, and home energy.",
       "Cost of Basics starts from the BLS 2025 middle-income essentials basket: $42,321 a year. Shelter is $15,619, transportation $12,265, direct household healthcare $6,099, groceries $6,002, and home energy $2,336. Lower is better.",
       "The real floor scales with that basket. If basics get cheaper, the same floor buys more. If they get more expensive, it buys less.",
-      "A cash floor can push rents up when housing is scarce. The rent effect grows with the cash part of the floor and fades as housing buildout rises. A capability floor does not push rents.",
+      "A cash floor can push rents up when housing is scarce. The rent effect grows with the cash part of the floor and fades as housing buildout rises. A floor paid as services and tools does not push rents.",
       "Home energy can fall with solar and storage, but a grid-connected bill still carries delivery charges. This model keeps that slice at about $1,050 a year even at the top of the solar slider.",
     ],
   },
@@ -25,11 +25,11 @@ export const LEARN_MODULES: LearnModule[] = [
     ],
   },
   {
-    title: "Cash vs. capability: UBI, UBC, UBS",
+    title: "Cash vs. services: UBI, UBC, UBS",
     paragraphs: [
       "Cash (UBI) is a monthly amount every adult can spend. It is flexible, and it bids for whatever is scarce.",
-      "Capability (UBC) is the same size of floor delivered as tools, skills, compute, and access rather than only cash. In this model it does not push rents up.",
-      "Mix, the default in guided mode and free play, splits the floor halfway between cash and capability.",
+      "UBC is the same size of floor delivered as tools, skills, compute, and access rather than only cash. In this model it does not push rents up.",
+      "Mix, the default in guided mode and free play, splits the floor halfway between cash and services and tools.",
       "Universal basic services (UBS) means providing essentials directly. This version has no separate services slider. Choosing services and tools is the closest thing: it helps people without adding to the bidding for scarce homes.",
     ],
   },
@@ -112,15 +112,15 @@ export const GLOSSARY: { term: string; meaning: string }[] = [
   },
   {
     term: "UBC",
-    meaning: "Universal basic capability: a floor delivered as tools, skills, and access. In this model it does not push rents.",
+    meaning: "A floor delivered as tools, skills, and access. In this model it does not push rents.",
   },
   {
     term: "UBS",
-    meaning: "Universal basic services: essentials provided directly. This version folds that idea into the capability floor.",
+    meaning: "Universal basic services: essentials provided directly. This version folds that idea into the services-and-tools floor.",
   },
   {
     term: "Buildout",
-    meaning: "How hard we build housing and grid capacity, from 0 to 100. Today is 30.",
+    meaning: "How hard we build housing and grid capacity. The slider shows a named range and the model index. Today is Slow building (30).",
   },
   {
     term: "Growth dividend",
@@ -244,8 +244,8 @@ export const MYTHS: MythCard[] = [
   {
     id: "housing",
     myth: "Abundance is impossible because of housing and healthcare.",
-    verdict: "Holds up",
-    lead: "Housing and healthcare are real bottlenecks. Extra money and extra machines do not fix them unless homes and care capacity get built.",
+    verdict: "Partly",
+    lead: "Housing and healthcare are real bottlenecks. Extra money and extra machines do not fix them unless homes and care capacity get built. That makes abundance harder. It does not, by itself, make abundance impossible.",
     truth: "These are real bottlenecks. Abundance needs building, not just technology.",
     concern: "Without new homes and care capacity, extra money and extra machines bid up what is still scarce.",
     hopeful:

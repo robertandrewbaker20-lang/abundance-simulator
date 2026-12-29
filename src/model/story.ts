@@ -14,6 +14,9 @@ function powerSentence(settings: Settings): string {
   if (settings.solar >= 60) {
     return "Wind, solar, and batteries carry most of the day, and the street stays lit after sunset.";
   }
+  if (settings.solar >= 50) {
+    return "Wind and solar are about half the mix, and gas and coal still do much of the rest.";
+  }
   return "The power is ordinary: mostly gas and coal, with wind and solar still a minority of the mix.";
 }
 
@@ -26,6 +29,9 @@ function workSentence(settings: Settings): string {
   }
   if (settings.robots >= 45) {
     return "Robots and software do more of the routine work, and the household is watching whether any of that gain reaches them.";
+  }
+  if (settings.workweek < 40) {
+    return "Work looks familiar: a commute, a shorter week, and a little more time after the shift.";
   }
   return "Work looks familiar: a commute, a full week, and not much spare time after the shift.";
 }
