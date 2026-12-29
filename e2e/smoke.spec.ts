@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const ROUTES = ["/", "/whats-new", "/myth-busters", "/explore", "/how-it-works", "/learn", "/references"] as const;
+const ROUTES = ["/", "/whats-new", "/myth-busters", "/explore", "/how-it-works", "/compare", "/learn", "/references"] as const;
 
 async function morphOf(page: Page): Promise<number> {
   return page.locator(".cityscape").evaluate((element) => {
@@ -48,6 +48,8 @@ test("guided flow reaches free play and the city starts in 2026", async ({ page 
   await page.getByRole("button", { name: "See your 2036" }).click();
   await expect(page.getByRole("heading", { name: /Abundance Score/ })).toBeVisible();
   await expect(page.getByText("Two biggest drivers")).toBeVisible();
+  await expect(page.locator(".ending-city .cityscape")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Compare two futures" })).toBeVisible();
   await page.getByRole("button", { name: "Open Free Play" }).click();
   await expect(page.getByRole("heading", { name: "Move any lever" })).toBeVisible();
   await expect(page.getByRole("slider", { name: /Health: AI Diagnostics/ })).toBeVisible();
@@ -287,6 +289,59 @@ test("score breakdown, restart, reset, and What's New", async ({ page }) => {
   await page.goto("/whats-new");
   await expect(page.getByRole("heading", { name: "What's New" })).toBeVisible();
   await expect(page.getByText("Posts are coming.")).toBeVisible();
+  await expect(page.getByText("Harbor note fixture")).toHaveCount(0);
+});
+
+test("phone nav stays on one row and the city stays visible while scrolling", async ({ page }) => {
+  for (const width of [390, 360]) {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Start the seven decisions" }).click();
+    const navTops = await page.locator(".site-nav a").evaluateAll((links) =>
+      links.map((link) => Math.round(link.getBoundingClientRect().top)),
+    );
+    expect(Math.max(...navTops) - Math.min(...navTops)).toBeLessThanOrEqual(2);
+    const brand = await page.locator(".brand").boundingBox();
+    expect(brand).not.toBeNull();
+    expect(brand!.height).toBeLessThan(32);
+    await page.getByRole("button", { name: "Next decision" }).scrollIntoViewIfNeeded();
+    const city = await page.locator(".cityscape").boundingBox();
+    const nav = await page.locator(".topbar").boundingBox();
+    expect(city).not.toBeNull();
+    expect(nav).not.toBeNull();
+    expect(city!.y).toBeGreaterThanOrEqual(nav!.y + nav!.height - 1);
+    expect(city!.y + city!.height).toBeLessThanOrEqual(780);
+    expect(city!.height).toBeGreaterThan(120);
+  }
+});
+
+test("the page exposes exactly one absolute og:image", async ({ page }) => {
+  await page.goto("/");
+  const images = await page.locator('meta[property="og:image"]').evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute("content") ?? ""),
+  );
+  expect(images).toEqual(["https://abundance-simulator.vercel.app/og-abundance.jpg"]);
+});
+
+test("free play slider changes do not add history entries", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Jump straight to Free Play" }).click();
+  await expect(page.getByRole("heading", { name: "Move any lever" })).toBeVisible();
+  const before = await page.evaluate(() => window.history.length);
+  await setRange(page, /Wind, solar & batteries/, "40");
+  await setRange(page, /Health: AI Diagnostics/, "40");
+  const after = await page.evaluate(() => window.history.length);
+  expect(after).toBe(before);
+});
+
+test("compare can include the current future and shows a city on each side", async ({ page }) => {
+  await page.goto("/?view=free&solar=77");
+  await expect(page.getByRole("heading", { name: "Move any lever" })).toBeVisible();
+  await page.getByRole("link", { name: "Compare two futures" }).click();
+  await expect(page.getByRole("heading", { name: "Compare two futures" })).toBeVisible();
+  await expect(page.locator(".compare-city .cityscape")).toHaveCount(2);
+  await expect(page.getByRole("combobox", { name: "First future" })).toHaveValue("current");
+  await expect(page.getByRole("combobox", { name: "First future" })).toContainText("Your current future");
 });
 
 test("leaving the simulator and coming back restores the levers", async ({ page }) => {

@@ -16,7 +16,7 @@ People hear two stories at once: that technology will make life abundant, and th
 flowchart TD
   A["Hero: full-bleed abundant city"] -->|Start the seven decisions| B["Backdrop becomes a 2026 cityscape"]
   A -->|Jump straight to Free Play| E["Free-Play Sandbox"]
-  A -.->|nav| L["Learn, Myth-Busters, Explore, References"]
+  A -.->|nav| L["What's New, Claims, Explore, How It Works"]
   B --> C["Guided Mode: 7 decisions"]
   C -->|each choice morphs city and gauges| C
   C --> E
@@ -25,7 +25,7 @@ flowchart TD
 
 1. The hero is a full-bleed abundant city with a frosted welcome card. A short video slot stays empty until a source is configured, so it never shows a broken player.
 2. Starting the decisions fades in the present-day photograph: the same spire skyline, elevated rail, and highway as the abundant city and the dystopia.
-3. Seven guided choices set one lever at a time, including health. Each choice updates the city and the gauges. Back is allowed. The floor step also chooses Cash, Capability, or Mix.
+3. Seven guided choices set one lever at a time, including health. Each choice updates the city and the gauges. Back is allowed. The floor step also chooses Cash, Services and tools, or Mix.
 4. Free Play unlocks all seven sliders, the floor type, and five presets.
 5. The Abundance Score, from -100 to +100, sets a single CSS variable, `--morph = (score + 100) / 200`. The city crossfades between dystopia, the 2026 present, and abundance. Reduced motion switches without the animation.
 6. Results show the score and band, four gauges, a day-in-the-life card, warning pills, and how the plan is paid for in year 10.
@@ -60,6 +60,17 @@ npm run test:e2e
 ```
 
 `npm run build` writes a static site in `out/`. The end-to-end script serves that folder.
+
+## Add a What's New post
+
+The owner writes these notes. The live site ships with none until a post is added.
+
+1. Copy [`content/whats-new/_template.md`](content/whats-new/_template.md) to `content/whats-new/your-slug.md`. The file name becomes the page address `/whats-new/your-slug/`.
+2. Fill in the header: `title`, `date` as `YYYY-MM-DD`, `status`, `try`, and `checked`.
+3. Write the four sections. Put each source in the text as a Markdown link, for example `[source](https://example.com)`.
+4. Run `npm run build`. The build checks the date and the source link, writes `public/feed.xml`, and creates the post page. The welcome card and Free Play then link to the newest post.
+
+Do not name a post file with a leading underscore. Those files are templates and stay unpublished.
 
 ## Tune the model
 

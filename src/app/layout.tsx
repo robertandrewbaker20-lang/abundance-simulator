@@ -19,26 +19,19 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Abundance Simulator",
     description,
-    images: ["/og-abundance.jpg"],
+    images: [{ url: "/og-abundance.jpg", width: 1200, height: 630, alt: "A sunlit abundant city" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Abundance Simulator",
     description,
-    images: ["/og-abundance.jpg"],
+    images: [{ url: "/og-abundance.jpg", width: 1200, height: 630, alt: "A sunlit abundant city" }],
   },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <head>
-        <meta property="og:image" content="/og-abundance.jpg" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="A sunlit abundant city" />
-        <meta name="twitter:image" content="/og-abundance.jpg" />
-      </head>
       <body>{children}</body>
     </html>
   );
