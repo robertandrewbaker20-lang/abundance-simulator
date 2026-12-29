@@ -612,8 +612,9 @@ export const DREAMS: DreamCard[] = [
     title: "What if electricity got so cheap you stopped thinking about the thermostat?",
     dream: "Solar plus layers of batteries make heating, cooling, and EV charging a flat, affordable monthly cost.",
     breaks:
-      "The grid hookup line. About 2,061 GW of projects were waiting to connect, and the median project built in 2025 waited 61 months.",
+      "The grid hookup line. Lawrence Berkeley National Laboratory’s Queued Up report says that at the end of 2025, over 2,060 GW of generation and storage was still seeking a grid connection, and that the median project built in 2025 had spent more than five years getting there.",
     trails: ["home"],
+    links: [{ label: "LBNL Queued Up", href: "https://emp.lbl.gov/queues" }],
   },
   {
     id: "aging",
@@ -622,6 +623,7 @@ export const DREAMS: DreamCard[] = [
     breaks:
       "Robots must go from 56% chore success in unfamiliar homes to near-perfect safety around frail people, and there is no finished home-robot safety standard yet.",
     trails: [],
+    links: [{ label: "Figure, Helix 2.5 in 30 homes", href: "https://www.figure.ai/news/helix-2-5-zero-shot-30-home-generalization" }],
   },
   {
     id: "tutor",
@@ -656,7 +658,7 @@ export const DREAMS: DreamCard[] = [
   },
 ];
 
-export type ExploreTabId = "real" | "read" | "fiction" | "dream";
+export type ExploreTabId = "real" | "read" | "fiction";
 
 export function matchesTrail(trails: TrailId[], trail: TrailId | "all"): boolean {
   return trail === "all" || trails.includes(trail);
@@ -672,6 +674,5 @@ export function tabCount(tab: ExploreTabId, trail: TrailId | "all"): number {
   if (tab === "read") {
     return [...BOOKS, ...HEALTH_READS, ...CREATORS].filter((card) => matchesTrail(card.trails, trail)).length;
   }
-  if (tab === "fiction") return FICTION.filter((card) => matchesTrail(card.trails, trail)).length;
-  return DREAMS.filter((card) => matchesTrail(card.trails, trail)).length;
+  return FICTION.filter((card) => matchesTrail(card.trails, trail)).length;
 }

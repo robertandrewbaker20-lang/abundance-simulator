@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DreamWallRedirect } from "@/components/DreamWallRedirect";
 import { ExploreShelf } from "@/components/ExploreShelf";
 import { PageFrame } from "@/components/PageFrame";
 
@@ -15,6 +16,7 @@ export default function ExplorePage() {
       scene="abundance"
       wide
     >
+      <DreamWallRedirect />
       <ExploreShelf />
     </PageFrame>
   );

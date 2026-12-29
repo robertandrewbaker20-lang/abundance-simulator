@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   BOOKS,
   BUILDER_GROUPS,
   BUILDER_INTRO,
   CREATORS,
-  DREAM_BANNER,
-  DREAMS,
   FICTION,
   HEALTH_READS,
   MATURITY,
@@ -23,7 +22,6 @@ const TABS: { id: ExploreTabId; label: string }[] = [
   { id: "real", label: "What's Already Real" },
   { id: "read", label: "Read & Watch" },
   { id: "fiction", label: "Sci-Fi That Stretches the Brain" },
-  { id: "dream", label: "The Dream Wall" },
 ];
 
 export function ExploreShelf() {
@@ -39,6 +37,10 @@ export function ExploreShelf() {
 
   return (
     <div className="explore-shelf">
+      <p className="dream-invite">
+        The family hopes now live on their own page.{" "}
+        <Link href="/dream-wall">Open the Dream Wall</Link>
+      </p>
       <div className="trails" role="group" aria-label="Pick your rabbit hole">
         {TRAILS.map((item) => (
           <button key={item.id} type="button" aria-pressed={trail === item.id} onClick={() => chooseTrail(item.id)}>
@@ -74,7 +76,6 @@ export function ExploreShelf() {
         {tab === "real" ? <RealPanel trail={trail} onReset={() => setTrail("all")} /> : null}
         {tab === "read" ? <ReadPanel trail={trail} onReset={() => setTrail("all")} /> : null}
         {tab === "fiction" ? <FictionPanel trail={trail} onReset={() => setTrail("all")} /> : null}
-        {tab === "dream" ? <DreamPanel trail={trail} onReset={() => setTrail("all")} /> : null}
       </div>
     </div>
   );
@@ -206,38 +207,6 @@ function FictionPanel({ trail, onReset }: { trail: TrailId | "all"; onReset: () 
         </article>
       ))}
     </div>
-  );
-}
-
-function DreamPanel({ trail, onReset }: { trail: TrailId | "all"; onReset: () => void }) {
-  const cards = DREAMS.filter((card) => matchesTrail(card.trails, trail));
-  return (
-    <>
-      <p className="dream-banner">{DREAM_BANNER}</p>
-      {cards.length === 0 ? (
-        <EmptyTrail onReset={onReset} />
-      ) : (
-        <div className="explore-grid">
-          {cards.map((card) => (
-            <article key={card.id} className="explore-card">
-              <div className="card-top">
-                <h3>{card.title}</h3>
-                <span className="speculation">Speculation & Optimism</span>
-              </div>
-              <p>
-                <strong>The dream. </strong>
-                {card.dream}
-              </p>
-              <p className="break-first">
-                <strong>What has to break first. </strong>
-                {card.breaks}
-              </p>
-              {card.links ? <SourceLinks links={card.links} /> : null}
-            </article>
-          ))}
-        </div>
-      )}
-    </>
   );
 }
 

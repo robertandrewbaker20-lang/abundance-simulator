@@ -492,8 +492,14 @@ function EndingCard({
         </div>
         <p>{tryNext}</p>
       </div>
+      <p className="dream-invite ending-dream">
+        The score is one city. The Dream Wall is the family picture those choices are aiming at.
+      </p>
       <div className="decision-nav">
-        <button type="button" className="btn primary" onClick={onShare}>
+        <Link className="btn primary dream-cta" href="/dream-wall">
+          Open the Dream Wall
+        </Link>
+        <button type="button" className="btn secondary" onClick={onShare}>
           Share this future
         </button>
         <button type="button" className="btn secondary" onClick={onFreePlay}>

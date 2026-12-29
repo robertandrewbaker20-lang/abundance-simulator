@@ -14,16 +14,18 @@ export function PageFrame({
   children,
   scene = "abundance",
   wide = false,
+  tone = "reading",
 }: {
   title: string;
   lede: string;
   children: ReactNode;
   scene?: keyof typeof SCENES;
   wide?: boolean;
+  tone?: "reading" | "dream";
 }) {
   const image = SCENES[scene];
   return (
-    <div className="app content-app">
+    <div className={tone === "dream" ? "app content-app dream-app" : "app content-app"}>
       <a className="skip" href="#main">
         Skip to content
       </a>
