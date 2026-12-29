@@ -1,4 +1,4 @@
-import { FLOOR_TYPES, GUIDED, GUIDED_START, type ChoiceId, type Settings } from "@/model/config";
+import { FLOOR_TYPES, GUIDED, GUIDED_START, LEGACY_GUIDED_FIELDS, type ChoiceId, type Settings } from "@/model/config";
 import { sanitize } from "@/model/compute";
 
 export type ShareView = "hero" | "guided" | "free";
@@ -22,6 +22,7 @@ export const SHARE_QUERY_KEYS = [
   "view",
   "step",
   "picks",
+  "order",
 ] as const;
 
 const PICK_CODE: Record<ChoiceId, string> = {
@@ -42,10 +43,12 @@ type ReadableParams = { get(name: string): string | null };
 export function parseShareParams(params: ReadableParams): ShareState {
   const viewParam = params.get("view");
   const view: ShareView = viewParam === "guided" || viewParam === "free" ? viewParam : "hero";
+  const legacy = params.get("order") !== "2";
   const stepNumber = Number(params.get("step") ?? "1");
-  const step = Number.isFinite(stepNumber)
+  const rawStep = Number.isFinite(stepNumber)
     ? Math.min(GUIDED.length - 1, Math.max(0, Math.trunc(stepNumber) - 1))
     : 0;
+  const step = view === "guided" && legacy ? legacyStep(rawStep) : rawStep;
   const explicitType = params.get("type");
   const settings = sanitize({
     solar: params.get("solar"),
@@ -60,7 +63,12 @@ export function parseShareParams(params: ReadableParams): ShareState {
   if (!FLOOR_TYPES.some((type) => type.id === explicitType)) {
     settings.floorType = GUIDED_START.floorType;
   }
-  return { view, step, settings, picked: picksFromParams(params.get("picks"), settings, step, view) };
+  return {
+    view,
+    step,
+    settings,
+    picked: picksFromParams(params.get("picks"), settings, step, view, legacy),
+  };
 }
 
 export function serializeShareParams(current: URLSearchParams, state: ShareState): URLSearchParams {
@@ -77,9 +85,11 @@ export function serializeShareParams(current: URLSearchParams, state: ShareState
   if (state.view === "guided") {
     next.set("step", String(state.step + 1));
     next.set("picks", encodePicks(state.picked));
+    next.set("order", "2");
   } else {
     next.delete("step");
     next.delete("picks");
+    next.delete("order");
   }
   return next;
 }
@@ -100,14 +110,28 @@ export function picksFromParams(
   settings: Settings,
   step: number,
   view: ShareView,
+  legacy = false,
 ): (ChoiceId | null)[] {
   if (view !== "guided") return GUIDED.map(() => null);
   const explicit = raw ? decodePicks(raw) : null;
-  if (explicit) return explicit;
+  if (explicit) return legacy ? remapLegacyPicks(explicit) : explicit;
   return GUIDED.map((guidedStep, index) => {
     if (index >= step) return null;
     const match = guidedStep.choices.find((choice) => choice.value === settings[guidedStep.field]);
     return match ? match.id : null;
+  });
+}
+
+function legacyStep(oldStep: number): number {
+  const field = LEGACY_GUIDED_FIELDS[oldStep] ?? "solar";
+  const next = GUIDED.findIndex((item) => item.field === field);
+  return next === -1 ? 0 : next;
+}
+
+function remapLegacyPicks(oldPicks: (ChoiceId | null)[]): (ChoiceId | null)[] {
+  return GUIDED.map((step) => {
+    const oldIndex = LEGACY_GUIDED_FIELDS.indexOf(step.field);
+    return oldIndex === -1 ? null : (oldPicks[oldIndex] ?? null);
   });
 }
 

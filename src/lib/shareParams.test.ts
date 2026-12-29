@@ -8,7 +8,7 @@ describe("share params", () => {
       new URLSearchParams("view=guided&step=4&floor=17&invest=1.1000000000000001&type=mix&utm_source=keep"),
     );
     expect(parsed.view).toBe("guided");
-    expect(parsed.step).toBe(3);
+    expect(parsed.step).toBe(1);
     expect(parsed.settings.floor).toBe(0);
     expect(parsed.settings.investment).toBe(1.1);
     expect(parsed.settings.floorType).toBe("mix");
@@ -29,6 +29,7 @@ describe("share params", () => {
     expect(next.get("health")).toBe("20");
     expect(next.get("invest")).toBe("1");
     expect(next.get("picks")).toBe("b______");
+    expect(next.get("order")).toBe("2");
     expect(next.get("type")).toBe("mix");
   });
 
@@ -50,13 +51,19 @@ describe("share params", () => {
     expect(opened.settings.floorType).toBe("mix");
     expect(opened.picked.every((choice) => choice === null)).toBe(true);
 
-    const reloaded = parseShareParams(new URLSearchParams("view=guided&step=2"));
+    const reloaded = parseShareParams(new URLSearchParams("view=guided&step=2&order=2"));
+    expect(reloaded.step).toBe(1);
     expect(reloaded.picked[0]).toBe("stagnate");
     expect(reloaded.picked[1]).toBeNull();
 
-    const explicit = parseShareParams(new URLSearchParams("view=guided&step=2&solar=80&picks=b______"));
+    const explicit = parseShareParams(new URLSearchParams("view=guided&step=2&order=2&solar=80&picks=b______"));
     expect(explicit.picked[0]).toBe("bold");
     expect(explicit.picked[1]).toBeNull();
+
+    const legacy = parseShareParams(new URLSearchParams("view=guided&step=2&solar=80&picks=b______"));
+    expect(legacy.step).toBe(3);
+    expect(legacy.picked[0]).toBe("bold");
+    expect(legacy.picked[3]).toBeNull();
     expect(explicit.settings.floorType).toBe("mix");
   });
 
