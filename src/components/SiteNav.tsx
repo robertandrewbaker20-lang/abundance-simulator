@@ -27,10 +27,30 @@ export function SiteNav() {
   const navRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    navRef.current?.querySelector<HTMLElement>("[aria-current='page']")?.scrollIntoView({
-      inline: "nearest",
-      block: "nearest",
-    });
+    const nav = navRef.current;
+    if (!nav) return;
+    const current = nav.querySelector<HTMLElement>("[aria-current='page']");
+    if (current) {
+      const navBox = nav.getBoundingClientRect();
+      const tabBox = current.getBoundingClientRect();
+      const pad = 18;
+      if (tabBox.left < navBox.left + pad) nav.scrollLeft -= navBox.left + pad - tabBox.left;
+      else if (tabBox.right > navBox.right - pad) nav.scrollLeft += tabBox.right - (navBox.right - pad);
+    }
+    const sync = () => {
+      const overflow = nav.scrollWidth - nav.clientWidth > 8;
+      nav.dataset.overflow = overflow ? "true" : "false";
+      nav.dataset.start = nav.scrollLeft <= 4 ? "true" : "false";
+      nav.dataset.end = nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 4 ? "true" : "false";
+    };
+    sync();
+    nav.addEventListener("scroll", sync, { passive: true });
+    const observer = new ResizeObserver(sync);
+    observer.observe(nav);
+    return () => {
+      nav.removeEventListener("scroll", sync);
+      observer.disconnect();
+    };
   }, [pathname]);
   useEffect(() => {
     const header = headerRef.current;
@@ -58,6 +78,7 @@ export function SiteNav() {
           </Link>
         ))}
       </nav>
+      <p className="nav-hint">Swipe sideways for more pages</p>
     </header>
   );
 }

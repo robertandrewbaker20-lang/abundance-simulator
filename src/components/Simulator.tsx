@@ -465,6 +465,14 @@ function EndingCard({
         Abundance Score {formatScore(result.score)}
       </h1>
       <p className="band-name">{result.bandName}</p>
+      <div className="ending-dream-actions">
+        <Link className="btn primary dream-cta" href="/dream-wall">
+          Open the Dream Wall
+        </Link>
+        <p className="dream-invite ending-dream">
+          The score is one city. The Dream Wall walks through a day those choices could make possible.
+        </p>
+      </div>
       <div className="ending-city">
         <Cityscape
           morph={result.morph}
@@ -492,13 +500,7 @@ function EndingCard({
         </div>
         <p>{tryNext}</p>
       </div>
-      <p className="dream-invite ending-dream">
-        The score is one city. The Dream Wall walks through a day those choices could make possible.
-      </p>
       <div className="decision-nav">
-        <Link className="btn primary dream-cta" href="/dream-wall">
-          Open the Dream Wall
-        </Link>
         <button type="button" className="btn secondary" onClick={onShare}>
           Share this future
         </button>

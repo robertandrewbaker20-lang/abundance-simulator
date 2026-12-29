@@ -23,13 +23,6 @@ export function DreamWall() {
 
   return (
     <div className="dream-wall">
-      <div className="dream-sky" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-        <span />
-        <span />
-      </div>
       <div className="trails" role="group" aria-label="Dream trails">
         {DREAM_FILTERS.map((item) => (
           <button key={item.id} type="button" aria-pressed={trail === item.id} onClick={() => setTrail(item.id)}>

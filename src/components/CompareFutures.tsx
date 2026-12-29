@@ -83,13 +83,23 @@ function FutureColumn({
       <div
         className="compare-meter"
         role="meter"
-        aria-label="Abundance Score"
+        aria-label="Abundance Score, from −100 on the left to +100 on the right. Zero is the center."
         aria-valuemin={-100}
         aria-valuemax={100}
         aria-valuenow={result.score}
       >
-        <span style={{ width: `${((result.score + 100) / 200) * 100}%` }} />
+        <span
+          className="compare-meter-fill"
+          data-side={result.score < 0 ? "low" : "high"}
+          style={{ width: `${Math.abs(result.score) / 2}%` }}
+        />
+        <i className="compare-meter-zero" />
       </div>
+      <p className="compare-meter-scale" aria-hidden="true">
+        <span>−100</span>
+        <span>0</span>
+        <span>+100</span>
+      </p>
       <p>Cost of Basics {formatAnnual(result.costOfBasics)}/yr</p>
       <p>Funding gap {formatMoney(result.funding.gap)}. This gap does not lower the score.</p>
     </section>
