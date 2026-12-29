@@ -596,7 +596,7 @@ export type DreamCard = {
 };
 
 export const DREAM_BANNER =
-  "Speculation & Optimism. These cards imagine family life 10–20 years from now if energy, intelligence, and physical labor became far cheaper. None of it happens automatically. Each card names what has to break first.";
+  "Speculation, labeled as speculation. These cards picture one family's day, 10 to 20 years from now, if energy, intelligence, and physical work became far cheaper. None of it happens automatically. Each card names what has to break first.";
 
 export const DREAMS: DreamCard[] = [
   {
@@ -605,7 +605,7 @@ export const DREAMS: DreamCard[] = [
     dream: "A quiet electric pod arrives in two minutes, your teen gets to practice safely, and your aging parent visits friends without driving at night.",
     breaks:
       "Safety rules written for steering wheels and pedals need updating, and driverless fleets must prove they work reliably in snow and rural areas.",
-    trails: ["home"],
+    trails: ["hard"],
   },
   {
     id: "cheap-power",
@@ -622,7 +622,7 @@ export const DREAMS: DreamCard[] = [
     dream: "A gentle home robot handles lifting, laundry, meals, and fall checks, while people give the warmth and judgment.",
     breaks:
       "Robots must go from 56% chore success in unfamiliar homes to near-perfect safety around frail people, and there is no finished home-robot safety standard yet.",
-    trails: [],
+    trails: ["home"],
     links: [{ label: "Figure, Helix 2.5 in 30 homes", href: "https://www.figure.ai/news/helix-2-5-zero-shot-30-home-generalization" }],
   },
   {
@@ -637,7 +637,7 @@ export const DREAMS: DreamCard[] = [
     title: "What if a sturdy starter home cost half as much and went up in weeks?",
     dream: "Factory-built homes bring ownership back within reach for young families.",
     breaks: "Local zoning, fees, and slow permits.",
-    trails: ["home"],
+    trails: ["hard"],
   },
   {
     id: "weekends",
@@ -657,70 +657,38 @@ export const DREAMS: DreamCard[] = [
     links: [{ label: "Machines of Loving Grace", href: "https://darioamodei.com/essay/machines-of-loving-grace" }],
   },
   {
-    id: "moon-road",
-    title: "What if a Moon landing felt like the start of a road, not a one-time show?",
-    dream: "A family watches a crew leave Earth, and the flight reads as practice for people living and working farther from home.",
+    id: "space-trip",
+    title: "What if your eighth grader took a class trip to space?",
+    dream: "The permission slip is real. Your kid packs a bag, waves from the window, and comes home talking about the curve of the Earth the way other kids talk about a museum.",
     breaks:
-      "NASA’s Artemis pages describe a sequence of test flights and a planned landing, not a ticket a household can buy. Life support, cost, and radiation still have to be solved before a Moon trip is ordinary.",
-    trails: ["mind"],
+      "NASA’s Artemis flights are test missions and planned landings for trained crews, not a school bus. A class trip still needs a ride that is safe, affordable, and ordinary enough for children.",
+    trails: ["kids"],
     links: [{ label: "NASA Artemis", href: "https://www.nasa.gov/humans-in-space/artemis/" }],
   },
   {
-    id: "deep-heat",
-    title: "What if heat from deep rock kept the lights on after sunset?",
-    dream: "A town draws firm power from a human-made geothermal reservoir, so the evening does not depend on wind, sun, or a gas plant.",
+    id: "sketch-gift",
+    title: "What if a birthday gift could be whatever your kid sketched that morning, made at home?",
+    dream: "At breakfast your child draws a crooked little boat. By dinner it sits on the table, solid enough to hold, painted the exact blue they chose.",
     breaks:
-      "The Department of Energy describes enhanced geothermal as a demonstration, with a field lab still proving the method. Drilling cost, water, and the risk of shaking the ground have to come down before this is ordinary power.",
-    trails: ["home"],
-    links: [{ label: "DOE enhanced geothermal", href: "https://www.energy.gov/hgeo/geothermal/enhanced-geothermal-systems" }],
-  },
-  {
-    id: "long-record",
-    title: "What if doctors could study a lifetime of health, not one rushed visit?",
-    dream: "A research record large enough to compare many lives helps scientists ask which habits and treatments actually keep people well for longer.",
-    breaks:
-      "NIH’s All of Us program is collecting data from one million or more people. It is a research program, not a finished longevity treatment, and privacy and fair access have to hold.",
+      "NIST describes additive manufacturing, or 3D printing, as building a part layer by layer from a digital design. A home machine that turns a child’s sketch into a safe, sturdy gift still has to get cheaper, simpler, and reliable with everyday materials.",
     trails: ["kids"],
-    links: [{ label: "NIH All of Us", href: "https://www.nih.gov/allofus" }],
+    links: [{ label: "NIST on additive manufacturing", href: "https://www.nist.gov/additive-manufacturing/what-additive-manufacturing" }],
   },
   {
-    id: "clean-heat",
-    title: "What if the heat that makes steel and cement left far less smoke?",
-    dream: "The factories that pour the bones of cities run on cleaner industrial heat, so a new bridge or apartment block costs the air less.",
+    id: "nineties-trail",
+    title: "What if your parents were hiking hard trails in their 90s?",
+    dream: "Your mother leads the steep part. Your father stops at the overlook, not because his knees gave out, but because the valley is worth the pause. You are the one breathing hard.",
     breaks:
-      "The Department of Energy’s Industrial Heat Shot is a goal, not a finished plant: cost-competitive industrial heat with at least 85% lower emissions by 2035. Cement and steel are named because that heat is hard to replace.",
-    trails: ["hard"],
-    links: [
-      {
-        label: "DOE Industrial Heat Shot",
-        href: "https://www.energy.gov/articles/doe-launches-new-energy-earthshot-cut-industrial-heating-emissions-85-percent",
-      },
-    ],
-  },
-  {
-    id: "near-greens",
-    title: "What if salad greens grew a short trip from the grocery aisle?",
-    dream: "Stacked indoor farms put leafy greens near the people who eat them, using less land and a shorter haul.",
-    breaks:
-      "USDA researchers say leafy greens are the crops that work best indoors, while lighting and climate control are costly, and cereals still suit open fields better. Cheap power and honest prices have to arrive first.",
+      "The CDC says adults 65 and older still need aerobic, strength, and balance activity, and that some activity is better than none. Hiking hard trails in your 90s is a hope. It still depends on health, balance, and care that today’s routines do not guarantee.",
     trails: ["home"],
-    links: [{ label: "USDA ARS on vertical farming", href: "https://www.ars.usda.gov/oc/utm/vertical-farming-no-longer-a-futuristic-concept/" }],
+    links: [{ label: "CDC older adult activity", href: "https://www.cdc.gov/physical-activity-basics/guidelines/older-adults.html" }],
   },
   {
-    id: "sea-water",
-    title: "What if a dry coast could drink from the sea without harming the bay?",
-    dream: "Desalination turns seawater into a backup supply, so a drought is less of a household emergency.",
+    id: "weather-model",
+    title: "What if your child's hardest question came with a model they could turn in their hands?",
+    dream: "The storm in the science book is suddenly a small turning cloud above the kitchen table. Your child walks around it, asks a better question, and grins when the rain finally falls.",
     breaks:
-      "NOAA’s Monterey Bay sanctuary note says desalination removes salt from salty water. Brine discharge and seabed work for intakes need sanctuary authorization. A drought backup still has to clear those rules, and the power to run the plant, before a coast can lean on it.",
-    trails: ["home"],
-    links: [{ label: "NOAA Monterey Bay desalination", href: "https://montereybay.noaa.gov/resourcepro/resmanissues/desalination.html" }],
-  },
-  {
-    id: "exascale",
-    title: "What if the hardest science problems had a machine that could finish the night’s work?",
-    dream: "A national computer lets researchers model a climate, a material, or a treatment at a level of detail a laptop cannot hold.",
-    breaks:
-      "The Department of Energy says Frontier reached 1.1 exaflops in 2022. It is a science instrument, not a household computer. Access, energy, and software still decide who benefits. Everyday abundance from that class of machine is a hope, not a result.",
+      "The Department of Energy says its Frontier computer is a national science machine for hard models, not a household toy. A model a child can turn in their hands still has to become cheap, clear, and honest about what it does not know.",
     trails: ["mind"],
     links: [
       {
@@ -730,32 +698,87 @@ export const DREAMS: DreamCard[] = [
     ],
   },
   {
-    id: "walk-to-store",
-    title: "What if a child could walk to the corner store without a parent watching the traffic?",
-    dream: "Streets are designed for people walking, rolling, and riding, so a neighborhood feels close even when the city is large.",
+    id: "kitchen-checkup",
+    title: "What if a check-up at the kitchen table caught trouble months early?",
+    dream: "Sunday coffee, a quiet test beside the sugar bowl, and a note that says call the doctor this week. No waiting room. No surprise in the spring.",
     breaks:
-      "The Federal Highway Administration publishes Complete Streets resources for planning safer streets. That is a design approach, not a finished national street. Right-of-way, parking, and local budgets still have to change block by block.",
-    trails: ["kids"],
-    links: [{ label: "FHWA Complete Streets resources", href: "https://highways.dot.gov/complete-streets/complete-streets-resources" }],
-  },
-  {
-    id: "morning-train",
-    title: "What if San Francisco and Los Angeles were a morning train apart?",
-    dream: "A high-speed line turns a long drive into a trip you can take without giving up the day.",
-    breaks:
-      "California High-Speed Rail describes Phase 1 as a planned 494-mile line from San Francisco to Greater Los Angeles in less than three hours, with construction active on a 119-mile Central Valley segment. Passenger service on the full line is not open yet. Funding, right-of-way, and stations have to finish first.",
+      "The FDA says home-use tests can detect some conditions when a person has no symptoms, so treatment can start earlier. A kitchen-table check that catches trouble months early still has to be accurate, private, and tied to a clinician who can act on it.",
     trails: ["home"],
-    links: [{ label: "California High-Speed Rail", href: "https://hsr.ca.gov/project-overview/" }],
+    links: [{ label: "FDA home-use tests", href: "https://www.fda.gov/medical-devices/home-use-devices/specific-devices-home-use" }],
   },
   {
-    id: "air-capture",
-    title: "What if a city could pull some of yesterday’s carbon back out of the air?",
-    dream: "Direct air capture plants take carbon dioxide from the sky and lock it away, so cleanup is not only about burning less.",
+    id: "tending-garden",
+    title: "What if dinner came from a garden that tended itself?",
+    dream: "You come home tired. The tomatoes are already picked, the basil is rinsed, and the garden has watered itself. Dinner starts with what grew ten steps from the door.",
     breaks:
-      "The International Energy Agency’s 2022 Direct Air Capture report says plants were operating at a small scale. Capture, storage, and the power to run them have to get much cheaper before this is a climate strategy a city can lean on.",
-    trails: ["hard"],
-    links: [{ label: "IEA Direct Air Capture 2022", href: "https://www.iea.org/reports/direct-air-capture-2022" }],
+      "USDA researchers are building prototype greenhouse robots that can spot plant trouble and help with harvest. A garden that tends itself for a family dinner still has to work in real weather, real soil, and a real backyard.",
+    trails: ["home"],
+    links: [
+      {
+        label: "USDA ARS greenhouse robotics",
+        href: "https://www.ars.usda.gov/research/project?accnNo=448737",
+      },
+    ],
   },
+  {
+    id: "self-repair",
+    title: "What if the house repaired itself before anything leaked?",
+    dream: "A hairline crack opens above the window in the night. By morning it has closed. You never hear the drip, and the ceiling stays dry.",
+    breaks:
+      "Pacific Northwest National Laboratory has shown a self-healing cement that sealed small cracks in the lab. A house that repairs itself before a leak still needs materials that work in walls, roofs, and weather, and a way to notice trouble the material cannot fix.",
+    trails: ["home"],
+    links: [
+      {
+        label: "PNNL self-healing cement",
+        href: "https://www.pnnl.gov/publications/new-molecular-velcro-cement-heals-cracks-within-hours-and-could-help-concrete-last-far",
+      },
+    ],
+  },
+  {
+    id: "under-sea",
+    title: "What if a family vacation could start with a weekend under the sea?",
+    dream: "Saturday morning you wake in a quiet room with the ocean moving past the glass. Your kid presses both hands to the window. A fish looks back. Nobody checks the time.",
+    breaks:
+      "NOAA Ocean Exploration explores the unknown ocean with ships and fieldwork, not guest rooms. A family weekend under the sea still needs safe habitats, air, pressure protection, and a cost a household could actually pay.",
+    trails: ["mind"],
+    links: [{ label: "NOAA Ocean Exploration", href: "https://oceanexplorer.noaa.gov/" }],
+  },
+  {
+    id: "dinner-presence",
+    title: "What if your grandparents across the country could join dinner as if they were in the room?",
+    dream: "Grandma laughs at the same joke from the empty chair that is not empty. Grandpa reaches for the bread, and for a moment the miles between you do not count.",
+    breaks:
+      "NASA has shown holoportation, a live 3D image of a person placed in another room, including a conversation with the space station. Dinner with grandparents still needs that presence to work without a headset, a lab, or a delay that breaks the meal.",
+    trails: ["home"],
+    links: [
+      {
+        label: "NASA holoportation",
+        href: "https://www.nasa.gov/humans-in-space/innovative-3d-telemedicine-to-help-keep-astronauts-healthy/",
+      },
+    ],
+  },
+  {
+    id: "glass-roof",
+    title: "What if grandma's glass-clear roof powered the whole street?",
+    dream: "The roof looks like sky. Grandma still sees the clouds from her kitchen. Down the block, the porch lights come on from the sun that fell on her house that afternoon.",
+    breaks:
+      "The National Laboratory of the Rockies says building-integrated solar can replace a roof, window, or other surface and still collect energy. A clear roof that powers a whole street still has to prove it lasts, costs less, and can share power safely with the neighbors.",
+    trails: ["hard"],
+    links: [
+      {
+        label: "NLR building-integrated solar",
+        href: "https://www.nlr.gov/solar/market-research-analysis/emerging-solar-pv-market-analysis",
+      },
+    ],
+  },
+];
+
+export const DREAM_FILTERS: { id: TrailId | "all"; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "home", label: "At home" },
+  { id: "kids", label: "With the kids" },
+  { id: "mind", label: "Farther out" },
+  { id: "hard", label: "Around town" },
 ];
 
 export type ExploreTabId = "real" | "read" | "fiction";
