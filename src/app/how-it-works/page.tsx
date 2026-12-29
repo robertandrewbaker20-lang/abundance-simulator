@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function HowItWorksPage() {
   return (
-    <PageFrame title="How It Works" lede="How the model works, in plain terms. You don't need any of it to play.">
+    <PageFrame title="How It Works" lede="How the model works, in plain terms. You don't need any of it to play." scene="present">
       <p>
         Numbers last checked {NUMBERS_CHECKED}. <Link href="/about">About this site</Link>
         {" · "}

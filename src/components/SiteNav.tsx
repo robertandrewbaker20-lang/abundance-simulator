@@ -15,6 +15,7 @@ const LINKS = [
 function isActive(pathname: string, href: string): boolean {
   const path = pathname.endsWith("/") && pathname !== "/" ? pathname.slice(0, -1) : pathname;
   if (href === "/myth-busters") return path === "/myth-busters";
+  if (href === "/whats-new") return path === "/whats-new" || path.startsWith("/whats-new/");
   if (href === "/how-it-works") return path === "/how-it-works" || path === "/learn" || path === "/references" || path === "/about" || path === "/objections" || path === "/compare";
   return path === href;
 }

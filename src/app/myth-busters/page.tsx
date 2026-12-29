@@ -12,6 +12,8 @@ export default function MythBustersPage() {
     <PageFrame
       title="Claims, Checked"
       lede="Ten common claims, from doubters and from boosters. Each card says what holds up, what doesn't, and where the numbers come from."
+      scene="dystopia"
+      wide
     >
       <div className="myth-grid">
         {MYTHS.map((card) => (

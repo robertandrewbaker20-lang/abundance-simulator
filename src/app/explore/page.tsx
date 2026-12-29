@@ -12,6 +12,8 @@ export default function ExplorePage() {
     <PageFrame
       title="Explore"
       lede="What exists today, what to read next, and what is still a hope. Every card is labeled so you can tell which is which."
+      scene="abundance"
+      wide
     >
       <ExploreShelf />
     </PageFrame>
