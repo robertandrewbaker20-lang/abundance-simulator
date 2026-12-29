@@ -5,7 +5,7 @@
   "description": "An optimistic, honest illustration of a 2035 abundance future. Not a forecast.",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/check-whats-new.mjs && node scripts/write-feed.mjs && next build",
     "start": "node scripts/serve-out.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
