@@ -232,6 +232,14 @@ test("explore is a dedicated page with trails, tabs, and health links", async ({
 
   await page.getByRole("tab", { name: "Sci-Fi That Stretches the Brain" }).click();
   await expect(page.getByRole("heading", { name: "The Player of Games" })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/explore");
+  const sciFi = page.getByRole("tab", { name: "Sci-Fi That Stretches the Brain" });
+  await expect(sciFi).toBeVisible();
+  const sciFiBox = await sciFi.boundingBox();
+  expect(sciFiBox).not.toBeNull();
+  expect(sciFiBox!.x + sciFiBox!.width).toBeLessThanOrEqual(390);
+  await page.setViewportSize({ width: 1280, height: 720 });
 
   await page.getByRole("link", { name: "Open the Dream Wall" }).click();
   await expect(page.getByRole("heading", { name: "Dream Wall" })).toBeVisible();
@@ -303,6 +311,7 @@ test("score breakdown, restart, reset, and What's New", async ({ page }) => {
 });
 
 test("the ending card leads to the Dream Wall", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("button", { name: "Start the seven decisions" }).click();
   for (let step = 0; step < 7; step += 1) {
@@ -310,7 +319,12 @@ test("the ending card leads to the Dream Wall", async ({ page }) => {
     if (step < 6) await page.getByRole("button", { name: "Next decision" }).click();
   }
   await page.getByRole("button", { name: "See your 2036" }).click();
-  await page.getByRole("link", { name: "Open the Dream Wall" }).click();
+  const dreamButton = page.getByRole("link", { name: "Open the Dream Wall" });
+  await expect(dreamButton).toBeVisible();
+  const box = await dreamButton.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.y + box!.height).toBeLessThanOrEqual(844);
+  await dreamButton.click();
   await expect(page).toHaveURL(/\/dream-wall\/?$/);
   await expect(page.getByRole("heading", { name: "Dream Wall" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Dream Wall" })).toHaveAttribute(
@@ -339,6 +353,14 @@ test("phone nav stays on one row and the city stays visible while scrolling", as
     await expect(page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Simulator", exact: true })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "What's New" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "How It Works" })).toBeVisible();
+    await expect(page.getByText("Swipe sideways for more pages")).toBeVisible();
+    const currentTab = page.locator(".site-nav a[aria-current='page']");
+    const navBox = await page.locator(".site-nav").boundingBox();
+    const tabBox = await currentTab.boundingBox();
+    expect(navBox).not.toBeNull();
+    expect(tabBox).not.toBeNull();
+    expect(tabBox!.x).toBeGreaterThanOrEqual(navBox!.x - 1);
+    expect(tabBox!.x + tabBox!.width).toBeLessThanOrEqual(navBox!.x + navBox!.width + 1);
     await expect(page.locator(".site-nav a").filter({ hasText: /^Sim$/ })).toHaveCount(0);
     const brand = await page.locator(".brand").boundingBox();
     expect(brand).not.toBeNull();
@@ -381,6 +403,22 @@ test("compare can include the current future and shows a city on each side", asy
   await expect(page.locator(".compare-city .cityscape")).toHaveCount(2);
   await expect(page.getByRole("combobox", { name: "First future" })).toHaveValue("current");
   await expect(page.getByRole("combobox", { name: "First future" })).toContainText("Your current future");
+  await expect(page.getByText("−100").first()).toBeVisible();
+  await expect(page.getByText("+100").first()).toBeVisible();
+  await page.getByRole("combobox", { name: "First future" }).selectOption({ label: "Present Day 2026" });
+  await expect(page.locator(".compare-meter").first()).toHaveAttribute("aria-valuenow", "0");
+  const zeroFill = await page.locator(".compare-meter-fill").first().evaluate((fill) => fill.getBoundingClientRect().width);
+  expect(zeroFill).toBeLessThan(2);
+});
+
+test("an unknown address shows the site 404 page", async ({ page }) => {
+  const response = await page.goto("/this-page-does-not-exist");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to the simulator" })).toBeVisible();
+  await expect(page.locator(".disclosure-short, .disclosure-full").locator("visible=true")).toContainText(
+    "Illustration Model — Not a Forecast",
+  );
 });
 
 test("leaving the simulator and coming back restores the levers", async ({ page }) => {
