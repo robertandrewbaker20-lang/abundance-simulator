@@ -5,12 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
-  { href: "/", label: "Simulator", short: "Sim" },
-  { href: "/dream-wall", label: "Dream Wall", short: "Dreams" },
-  { href: "/whats-new", label: "What's New", short: "New" },
-  { href: "/myth-busters", label: "Claims", short: "Claims" },
-  { href: "/explore", label: "Explore", short: "Explore" },
-  { href: "/how-it-works", label: "How It Works", short: "How" },
+  { href: "/", label: "Simulator" },
+  { href: "/dream-wall", label: "Dream Wall" },
+  { href: "/whats-new", label: "What's New" },
+  { href: "/myth-busters", label: "Claims" },
+  { href: "/explore", label: "Explore" },
+  { href: "/how-it-works", label: "How It Works" },
 ] as const;
 
 function isActive(pathname: string, href: string): boolean {
@@ -54,10 +54,7 @@ export function SiteNav() {
             className={link.href === "/dream-wall" ? "nav-dream" : undefined}
             aria-current={isActive(pathname, link.href) ? "page" : undefined}
           >
-            <span className="nav-label">{link.label}</span>
-            <span className="nav-short" aria-hidden="true">
-              {link.short}
-            </span>
+            {link.label}
           </Link>
         ))}
       </nav>
