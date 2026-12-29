@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Hero } from "@/components/Hero";
 import { Simulator } from "@/components/Simulator";
+import { latestWhatsNew } from "@/lib/whatsNew";
 
 export const metadata: Metadata = {
   title: "Abundance Simulator",
@@ -10,9 +11,11 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
+  const latest = latestWhatsNew();
+  const latestPost = latest ? { title: latest.title, slug: latest.slug } : null;
   return (
-    <Suspense fallback={<Hero />}>
-      <Simulator />
+    <Suspense fallback={<Hero latestPost={latestPost} />}>
+      <Simulator latestPost={latestPost} />
     </Suspense>
   );
 }

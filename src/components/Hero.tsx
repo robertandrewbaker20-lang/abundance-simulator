@@ -6,11 +6,13 @@ export function Hero({
   onStart,
   onFree,
   onContinue,
+  latestPost,
 }: {
   titleRef?: RefObject<HTMLHeadingElement | null>;
   onStart?: () => void;
   onFree?: () => void;
   onContinue?: () => void;
+  latestPost?: { title: string; slug: string } | null;
 }) {
   return (
     <section className="hero" aria-labelledby="hero-title">
@@ -40,6 +42,11 @@ export function Hero({
             </button>
           ) : null}
         </div>
+        {latestPost ? (
+          <p className="latest-note">
+            Latest note: <a href={`/whats-new/${latestPost.slug}/`}>{latestPost.title}</a>
+          </p>
+        ) : null}
       </div>
     </section>
   );

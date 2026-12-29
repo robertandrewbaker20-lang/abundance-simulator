@@ -17,12 +17,12 @@ export type WhatsNewPost = {
 
 const DIR = path.join(process.cwd(), "content", "whats-new");
 
-export function listWhatsNew(): WhatsNewPost[] {
-  if (!fs.existsSync(DIR)) return [];
+export function listWhatsNew(dir = DIR): WhatsNewPost[] {
+  if (!fs.existsSync(dir)) return [];
   return fs
-    .readdirSync(DIR)
+    .readdirSync(dir)
     .filter((name) => name.endsWith(".md") && !name.startsWith("_"))
-    .map((name) => parsePost(name, fs.readFileSync(path.join(DIR, name), "utf8")))
+    .map((name) => parseWhatsNewPost(name, fs.readFileSync(path.join(dir, name), "utf8")))
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
@@ -30,7 +30,11 @@ export function latestWhatsNew(): WhatsNewPost | null {
   return listWhatsNew()[0] ?? null;
 }
 
-function parsePost(filename: string, raw: string): WhatsNewPost {
+export function findWhatsNew(slug: string): WhatsNewPost | null {
+  return listWhatsNew().find((post) => post.slug === slug) ?? null;
+}
+
+export function parseWhatsNewPost(filename: string, raw: string): WhatsNewPost {
   const match = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!match) throw new Error(`${filename} needs a header block`);
   const header = match[1] ?? "";

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { rfc822 } from "./feed-date.mjs";
 
 const dir = path.join(process.cwd(), "content", "whats-new");
 const posts = fs.existsSync(dir)
@@ -18,9 +19,9 @@ const items = posts
   .map(
     (post) => `    <item>
       <title>${escapeXml(post.title)}</title>
-      <link>https://abundance-simulator.vercel.app/whats-new/</link>
-      <pubDate>${escapeXml(post.date)}</pubDate>
-      <guid>${escapeXml(post.name)}</guid>
+      <link>https://abundance-simulator.vercel.app/whats-new/${escapeXml(post.name)}/</link>
+      <pubDate>${escapeXml(rfc822(post.date))}</pubDate>
+      <guid>https://abundance-simulator.vercel.app/whats-new/${escapeXml(post.name)}/</guid>
     </item>`,
   )
   .join("\n");
