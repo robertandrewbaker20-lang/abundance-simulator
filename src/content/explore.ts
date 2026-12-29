@@ -38,7 +38,7 @@ export type BuilderGroup = {
 };
 
 export const BUILDER_INTRO =
-  "Three things quietly set the price of almost everything a family buys: how we move, how we make and store electricity, and how we do physical work. Here is where each one really stands in 2026, and what still has to improve.";
+  "Three things feed into the price of much of what a family buys: how we move, how we make and store electricity, and how we do physical work. Housing is the big exception, and it is the largest item in the household basket used here. Here is where each of those stands in 2026, and what still has to improve.";
 
 export const BUILDER_GROUPS: BuilderGroup[] = [
   {
@@ -50,13 +50,21 @@ export const BUILDER_GROUPS: BuilderGroup[] = [
         maturity: "pilot",
         what: "Tesla teaches its cars to drive using cameras and software trained on billions of miles of customer driving. Full Self-Driving (Supervised) still needs an alert human behind the wheel. The Cybercab is a two-seat robotaxi with no steering wheel or pedals.",
         stands:
-          "By late 2026 Tesla had started limited robotaxi rides in Austin (June 2025). Press reports say the in-car safety monitor began coming off some of those rides in January 2026, that the first Cybercab was built at Gigafactory Texas in February 2026, and that paid public Cybercab rides began in Austin on Sept 3, 2026. By December, press reports put the driverless service in eight Texas and Florida cities. Tesla says it has driven millions of unsupervised miles with no reported injuries.",
+          "Reuters reported on Sept 3, 2026, that Tesla said it was offering Cybercab rides in limited areas of Austin. The cars have no steering wheel or pedals. Tesla's own pages describe Robotaxi and Full Self-Driving (Supervised).",
         caveat:
-          "Tesla's safety numbers are self-published and not independently audited. Press reports also say NHTSA opened a review in September 2026 of whether the Cybercab meets existing safety rules, and that Tesla's rides in California still have a human driver.",
+          "Tesla's safety numbers are self-published and not independently audited. NHTSA opened Audit Query AQ26002 on Sept 3, 2026, to examine how Tesla certified the Cybercab.",
         why: "Transportation is the second-biggest household expense. AAA puts the cost of owning a new car at $12,863 a year in 2026. Cheap driverless rides could someday let a family drop a second car.",
         links: [
           { label: "Tesla Robotaxi", href: "https://www.tesla.com/robotaxi" },
           { label: "Tesla FSD", href: "https://www.tesla.com/fsd" },
+          {
+            label: "Reuters, Sept 3, 2026",
+            href: "https://www.reuters.com/business/autos-transportation/teslas-cybercab-event-set-thursday-with-few-details-2026-09-03/",
+          },
+          {
+            label: "NHTSA Audit Query AQ26002",
+            href: "https://www.nhtsa.gov/press-releases/investigation-tesla-cybercab-self-certification",
+          },
         ],
         trails: ["mind"],
       },
@@ -181,7 +189,7 @@ export const BUILDER_GROUPS: BuilderGroup[] = [
         maturity: "pilot",
         what: "Figure builds humanoid robots and the Helix model that tells them what to do.",
         stands:
-          "Figure 02 helped build 30,000 cars at BMW Spartanburg in 2025. Figure 03 started work in BMW's Hall 52 on June 30, 2026. On Sept 17, 2026, Figure showed Helix 2.5: in 30 homes the robot had never seen, it did chores with no local training, and success rose from 9% to 56%.",
+          "Figure 02 helped build 30,000 cars at BMW Spartanburg in 2025. Figure 03 started work in BMW's Hall 52 on June 30, 2026. In 30 homes it had never seen, the robot finished 56% of chore attempts. The same model without Figure's pretraining finished 9%.",
         caveat: "Figure itself says general home robots are not solved yet. 56% is a real jump, and it is far from safe and reliable.",
         why: "Household chores are the use a family would notice, and the home tests show how far that still is.",
         links: [
@@ -209,6 +217,27 @@ export const BUILDER_GROUPS: BuilderGroup[] = [
           },
         ],
         trails: [],
+      },
+      {
+        id: "atlas",
+        title: "Boston Dynamics Atlas",
+        maturity: "pilot",
+        what: "Atlas is Boston Dynamics' electric humanoid robot, aimed at industrial work rather than the home.",
+        stands:
+          "Boston Dynamics unveiled the new Atlas at CES on January 5, 2026, and said 2026 deployments were committed with Hyundai and Google DeepMind. On September 21, 2026, it opened a Robotics Metaplant Application Center where Atlas is trained for manufacturing tasks such as parts sequencing.",
+        caveat: "Boston Dynamics describes Atlas as an industrial humanoid in training. This is not a household robot, and the pages do not show commercial scale yet.",
+        why: "A factory humanoid is one path for physical work. It is a different product from a robot that could help at home.",
+        links: [
+          {
+            label: "Boston Dynamics, new Atlas",
+            href: "https://bostondynamics.com/blog/boston-dynamics-unveils-new-atlas-robot-to-revolutionize-industry/",
+          },
+          {
+            label: "Boston Dynamics application center",
+            href: "https://bostondynamics.com/news/boston-dynamics-opens-robotics-metaplant-application-center-to-train-humanoid-robots-for-manufacturing-tasks/",
+          },
+        ],
+        trails: ["mind"],
       },
     ],
   },
@@ -567,7 +596,7 @@ export type DreamCard = {
 };
 
 export const DREAM_BANNER =
-  "Speculation & Optimism. These cards imagine family life 10–20 years from now if energy, intelligence, and physical labor became about 10 times cheaper. None of it happens automatically. Each card names what has to break first.";
+  "Speculation & Optimism. These cards imagine family life 10–20 years from now if energy, intelligence, and physical labor became far cheaper. None of it happens automatically. Each card names what has to break first.";
 
 export const DREAMS: DreamCard[] = [
   {
@@ -611,7 +640,7 @@ export const DREAMS: DreamCard[] = [
   {
     id: "weekends",
     title: "What if weekends belonged to your family instead of chores?",
-    dream: "Dishes, laundry, floors, and yard work happen quietly in the background, giving back 10–15 hours a week.",
+    dream: "Dishes, laundry, floors, and yard work happen quietly in the background, so the weekend is less of a second shift.",
     breaks:
       "Robots must become affordable, have dexterous hands, and prove reliable in factories before they become home appliances.",
     trails: ["kids"],

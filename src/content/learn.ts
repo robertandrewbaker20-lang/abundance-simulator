@@ -30,7 +30,7 @@ export const LEARN_MODULES: LearnModule[] = [
       "Cash (UBI) is a monthly amount every adult can spend. It is flexible, and it bids for whatever is scarce.",
       "Capability (UBC) is the same size of floor delivered as tools, skills, compute, and access rather than only cash. In this model it does not push rents up.",
       "Mix, the default in guided mode and free play, splits the floor halfway between cash and capability.",
-      "Universal basic services (UBS) means providing essentials directly. This version has no separate services slider. The capability choice is the path that avoids bidding up locked housing.",
+      "Universal basic services (UBS) means providing essentials directly. This version has no separate services slider. Choosing services and tools is the closest thing: it helps people without adding to the bidding for scarce homes.",
     ],
   },
   {
@@ -48,7 +48,7 @@ export const LEARN_MODULES: LearnModule[] = [
       "Weekly free time here is waking hours not spent at paid work: 112 minus the workweek. The slider runs from 24 to 40 hours. The starting point is labeled 40 hr/wk (full-time norm). BLS put average weekly hours for all private employees at 34.4 in November 2026.",
       "Each hour cut from 40 costs 2.5% of output before any help from machines. Robots offset 50% to 95% of that loss, depending on how widely they are adopted.",
       "A 24-hour week with no extra automation cuts year-10 GDP to about $31.6 trillion. Shorter hours need the robots if the economy is going to pay for them.",
-      "Real-world cash and basic-income trials, including pilots in Finland, Stockton, and Kenya, have paid people a regular amount with no work test. People in those trials generally kept working and used the money on food, bills, and stability. This model does not copy any one trial. It only asks what a floor does when housing is scarce, and when it is not.",
+      "Finland's basic-income experiment randomly selected 2,000 people who were receiving unemployment benefits. During the one-year assessment, employment in that group rose by 6 days more than in the control group. Stockton's SEED demonstration paid 125 recipients $500 a month; in the first year, recipients obtained full-time employment at more than twice the rate of non-recipients. GiveDirectly's Kenya study found no net effect on total household labor supply, with a shift from wage work toward self-employment. These trials are not the same as a national floor. This model does not copy any one of them.",
       "The model is deliberately cautious. It does not assume a shorter week is free.",
     ],
   },
@@ -58,8 +58,42 @@ export const LEARN_MODULES: LearnModule[] = [
       "In year 10, in constant 2026 dollars, the floor cost is the monthly floor times 12 times 271.08 million adults.",
       "Public investment is the investment slider times year-10 GDP. The range is 1% to 8% of GDP.",
       "The growth dividend is 17.5% of however much year-10 GDP sits above the baseline path. The remaining gap is the floor cost plus public investment, minus that dividend.",
-      "The funding warning lights up when the floor is above $1,500 a month and the gap is above 5% of year-10 GDP. A gap is not a verdict. It is the part that still has to be paid for.",
+      "The funding warning lights up when the floor is above $1,500 a month and the gap is above 5% of year-10 GDP. A gap is not a verdict. It is the part that still has to be paid for. The gap does not lower the Abundance Score.",
     ],
+  },
+];
+
+export const LEARN_MODULES_ADDED: LearnModule[] = [
+  {
+    title: "How the score works",
+    paragraphs: [
+      "The Abundance Score starts from robots, wind and solar, housing and grid buildout, public investment, the workweek, and health access. A floor adds a sharing bonus. Automation without a floor, and technology without a buildout, subtract penalties.",
+      "Free Play has a Why this score list. Each line is that lever's points or penalty before the total is rounded and held between -100 and +100.",
+      "The funding gap is shown beside the score. It does not lower the score. Floor type changes rents and the cost of basics. It does not change the score.",
+    ],
+  },
+  {
+    title: "What the model leaves out",
+    paragraphs: [
+      "The model does not estimate wages, jobs, taxes, or existing benefits such as Social Security or Medicaid.",
+      "It does not say who pays the remaining funding gap. It only shows the size of that gap in year 10.",
+      "Starting shares for robots, investment, buildout, and health are model choices. The References page lists those choices separately from sourced figures.",
+    ],
+  },
+];
+
+export const TRIAL_LINKS = [
+  {
+    label: "Finland basic-income experiment",
+    href: "https://tietotarjotin.fi/en/publication/116455/evaluation-of-the-finnish-basic-income-experiment",
+  },
+  {
+    label: "Stockton SEED",
+    href: "https://www.stocktondemonstration.org/press-landing/guaranteed-income-increases-employment-improves-financial-and-physical-health",
+  },
+  {
+    label: "GiveDirectly Kenya results",
+    href: "https://www.givedirectly.org/2023-ubi-results",
   },
 ];
 
@@ -94,9 +128,13 @@ export const GLOSSARY: { term: string; meaning: string }[] = [
   },
 ];
 
+export type MythVerdict = "Holds up" | "Partly" | "Not yet" | "Unproven";
+
 export type MythCard = {
   id: string;
   myth: string;
+  verdict: MythVerdict;
+  lead: string;
   truth: string;
   concern: string;
   hopeful?: string;
@@ -107,6 +145,8 @@ export const MYTHS: MythCard[] = [
   {
     id: "data-centers",
     myth: "Data centers ruin the grid and drain water.",
+    verdict: "Partly",
+    lead: "Data centers do use a lot of power and water. The size of that use, and whether they help the grid, depends on where they connect and how they cool.",
     truth:
       "Demand is rising fast. The IEA says data center electricity use grew 17% in 2025 and is set to double by 2030. Tech companies signed about 40% of corporate renewable power deals in 2025, and onsite batteries could make data centers useful to the grid with the right incentives. On water, Lawrence Berkeley National Laboratory found that U.S. data centers used roughly 17.5 billion gallons (about 66 billion liters) of direct water in 2023 and roughly 211 billion gallons (about 800 billion liters) of indirect water embedded in the electricity they used. Efficiency varies sharply: LBNL puts the U.S. data center average at just over 0.36 L/kWh through 2023, while newer cloud sites report lower figures (0.27 L/kWh at Microsoft in FY2025 and 0.12 L/kWh at AWS in 2025) and closed-loop cooling approaches near-zero direct cooling water.",
     concern: "Grid connections, transformers, and local water and noise complaints.",
@@ -124,20 +164,28 @@ export const MYTHS: MythCard[] = [
   {
     id: "solar",
     myth: "Solar and batteries can't power a modern economy.",
+    verdict: "Not yet",
+    lead: "Solar and storage are most of what is being built, and the cost of solar power fell sharply. Whether they can carry a whole grid is still being tested.",
     truth:
-      "Costs collapsed. IRENA reports utility-scale solar fell 90% from 2010 to 2024, from $0.417/kWh to $0.043/kWh.",
+      "Solar and energy storage accounted for 76% of new U.S. electricity generating capacity in the first three quarters of 2026, according to SEIA and Wood Mackenzie. IRENA reports the global average cost of utility-scale solar fell 90% from 2010 to 2024, from $0.417/kWh to $0.043/kWh.",
     concern:
       "A high share of solar still needs storage and a grid that can balance variable power. Panels alone do not finish the job.",
     sources: [
       {
+        label: "SEIA, December 8, 2026",
+        href: "https://seia.org/news/us-solar-capacity-surpasses-300-gw/",
+      },
+      {
         label: "IRENA, Renewable Power Generation Costs in 2024",
-        href: "https://www.irena.org/Publications/2025/Jun/Renewable-Power-Generation-Costs-in-2024",
+        href: "https://www.irena.org/-/media/files/irena/agency/publication/2025/jul/irena_tec_rpgc_in_2024_2025.pdf",
       },
     ],
   },
   {
     id: "robots",
     myth: "Robots and AI only destroy jobs.",
+    verdict: "Partly",
+    lead: "Robots have lowered jobs and wages in the places studied. The same research finds new tasks can put people back to work, so the result is not only loss.",
     truth:
       "Robots have hurt some workers. Acemoglu and Restrepo found that adding one robot per 1,000 workers lowered local jobs and wages. The same line of research also shows the other half: when technology creates new tasks, it puts people back to work, so the outcome is not only loss.",
     concern:
@@ -156,19 +204,27 @@ export const MYTHS: MythCard[] = [
   {
     id: "av",
     myth: "Autonomous vehicles aren't safe.",
+    verdict: "Partly",
+    lead: "Swiss Re's study of Waymo's fully autonomous miles found far fewer bodily-injury claims than the overall driving population. That is one operator, in a few cities.",
     truth:
-      "An independent Swiss Re study of 220.7 million fully autonomous Waymo miles found 95.2% fewer bodily injury liability claims than human drivers in the same zip codes.",
+      "Swiss Re studied 220.7 million fully autonomous Waymo miles in five metros. Compared with the overall human driving population in the same zip codes, bodily-injury claims were 95.2% lower.",
     concern: "This is one company's data in a few cities, and edge cases remain.",
     sources: [
       {
-        label: "Waymo summary, Dec 10, 2026",
-        href: "https://waymo.com/blog/2026/12/swissre220milestudy/",
+        label: "Swiss Re, Waymo safety study",
+        href: "https://www.swissre.com/reinsurance/insights/waymo-safety.html",
+      },
+      {
+        label: "Swiss Re study PDF",
+        href: "https://www.swissre.com/dam/jcr:4383f392-74c4-4aea-930e-2b452fb5ccfd/Waymo%20Driver_Brochure.pdf",
       },
     ],
   },
   {
     id: "orbital",
     myth: "Space and orbital data centers are pure sci-fi.",
+    verdict: "Partly",
+    lead: "Small computing satellites are already flying. Large orbital data centers are still plans.",
     truth:
       "Small computing satellites are already flying, including Starcloud-1 (Nov 2025) and Google's first Suncatcher prototype (Oct 1, 2026). Kepler Communications launched 10 optical-relay satellites with on-orbit compute on Jan 11, 2026.",
     concern:
@@ -188,6 +244,8 @@ export const MYTHS: MythCard[] = [
   {
     id: "housing",
     myth: "Abundance is impossible because of housing and healthcare.",
+    verdict: "Holds up",
+    lead: "Housing and healthcare are real bottlenecks. Extra money and extra machines do not fix them unless homes and care capacity get built.",
     truth: "These are real bottlenecks. Abundance needs building, not just technology.",
     concern: "Without new homes and care capacity, extra money and extra machines bid up what is still scarce.",
     hopeful:
@@ -202,6 +260,8 @@ export const MYTHS: MythCard[] = [
   {
     id: "health-bills",
     myth: "AI cuts hospital costs, so patient bills automatically drop.",
+    verdict: "Holds up",
+    lead: "A cheaper hospital process does not automatically become a cheaper patient bill. U.S. health spending and family premiums are still very high.",
     truth:
       "U.S. healthcare spending was $5.7 trillion in 2025, $16,667 per person, and 18.5% of GDP, according to CMS. The average employer family premium was $28,303 in 2026, according to KFF. Administrative and billing AI can raise coding intensity and payer denials unless pricing and incentives change.",
     concern: "A cheaper hospital process does not automatically become a cheaper patient bill.",
@@ -219,6 +279,8 @@ export const MYTHS: MythCard[] = [
   {
     id: "health-scale",
     myth: "Medical AI scales as fast as consumer software.",
+    verdict: "Holds up",
+    lead: "Cleared medical AI is real, and most of it is radiology. A clearance is not the same as a clinic that can buy the tool, staff it, and get paid.",
     truth:
       "The FDA lists 1,614 Super Intelligence/AI-enabled medical devices through June 2026. 76.2% are radiology devices, and 96.2% were cleared via 510(k). Clinical validation, regulatory review, and scarce reimbursement codes still slow rural clinic adoption.",
     concern: "A cleared device is not the same thing as a clinic that can buy it, staff it, and get paid for it.",
@@ -232,17 +294,31 @@ export const MYTHS: MythCard[] = [
   {
     id: "health-geo",
     myth: "Telehealth and telesurgery erase geography.",
+    verdict: "Partly",
+    lead: "A video visit can cross a long distance. In the United States, the license to practice still depends on where the patient is.",
     truth:
-      "Medical licensing remains state-by-state, and remote surgery still requires a local operating room, surgical robot, and backup surgical team on site.",
-    concern: "A video link does not replace the room, the machine, or the people who have to be there if something goes wrong.",
-    sources: [],
+      "The Interstate Medical Licensure Compact offers a faster path to licenses in participating states. Licenses are still issued by the individual states. The Compact does not issue a national medical license.",
+    concern: "A remote visit still depends on a license in the state where the physician is allowed to practice.",
+    sources: [
+      {
+        label: "Interstate Medical Licensure Compact",
+        href: "https://imlcc.com/a-faster-pathway-to-physician-licensure/",
+      },
+    ],
   },
   {
     id: "health-robots",
     myth: "Humanoid robot doctors and nurses are right around the corner.",
+    verdict: "Not yet",
+    lead: "Surgical robots in use today are built around a surgeon at a console. They are tools for a clinician, not a replacement clinician.",
     truth:
-      "Every FDA-cleared surgical robot today, including da Vinci 5, Hugo, and Versius, is surgeon-controlled. Autonomous surgical demos are still lab-stage on tissue, and zero general-purpose humanoid robots are cleared for patient care.",
-    concern: "Factory humanoids and surgeon-guided robots are real. Independent robot clinicians are not cleared for patient care.",
-    sources: [],
+      "FDA records list da Vinci 5, the Hugo RAS System, and the Versius Surgical System as surgical systems. Intuitive describes da Vinci 5 as a system the surgeon controls from a console.",
+    concern: "Factory humanoids and surgeon-guided robots are different products. A console robot is not a robot doctor.",
+    sources: [
+      { label: "Intuitive, da Vinci 5", href: "https://www.intuitive.com/en-us/products-and-services/da-vinci/5" },
+      { label: "FDA 510(k) K251739, da Vinci 5", href: "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K251739" },
+      { label: "FDA 510(k) K250725, Hugo", href: "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K250725" },
+      { label: "FDA De Novo DEN230078, Versius", href: "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/denovo.cfm?id=DEN230078" },
+    ],
   },
 ];

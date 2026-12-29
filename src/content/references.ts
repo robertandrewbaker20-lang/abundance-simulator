@@ -109,9 +109,9 @@ export const REFERENCE_GROUPS: ReferenceGroup[] = [
         note: "New tasks can put people back to work after automation.",
       },
       {
-        label: "Waymo and Swiss Re, December 2026",
-        href: "https://waymo.com/blog/2026/12/swissre220milestudy/",
-        note: "220.7 million fully autonomous miles and 95.2% fewer bodily injury liability claims.",
+        label: "Swiss Re, Waymo safety study, December 2026",
+        href: "https://www.swissre.com/reinsurance/insights/waymo-safety.html",
+        note: "220.7 million fully autonomous miles. Bodily-injury claims 95.2% lower than the overall driving population in the same zip codes.",
       },
       {
         label: "Waymo safety update, December 2026",
@@ -135,4 +135,71 @@ export const REFERENCE_GROUPS: ReferenceGroup[] = [
       },
     ],
   },
+  {
+    title: "Electricity mix and the grid queue",
+    items: [
+      {
+        label: "Our World in Data, share of electricity by source",
+        href: "https://ourworldindata.org/grapher/share-elec-by-source",
+        note: "Ember's 2026 review, which this chart draws on, puts U.S. solar at 8.6% of generation in 2025 and wind plus solar at about 19%. The lever starts at 20% as a model choice near that combined share, not as a solar-only figure.",
+      },
+      {
+        label: "Ember, Global Electricity Review 2026",
+        href: "https://ember-energy.org/latest-insights/global-electricity-review-2026/major-countries-and-regions/",
+        note: "Solar was 8.6% of U.S. generation in 2025. Wind and solar together were about 19%.",
+      },
+      {
+        label: "SEIA, December 8, 2026",
+        href: "https://seia.org/news/us-solar-capacity-surpasses-300-gw/",
+        note: "Solar and energy storage accounted for 76% of new U.S. generating capacity in the first three quarters of 2026.",
+      },
+      {
+        label: "LBNL Queued Up, 2026 edition",
+        href: "https://emp.lbl.gov/queues",
+        note: "About 2,061 GW of proposed power and storage was in the active queue at the end of 2025. The median project built in 2025 took 61 months. This is grid context. It is not the source of the buildout index.",
+      },
+    ],
+  },
+  {
+    title: "Trials and medical licensing",
+    items: [
+      {
+        label: "Kela, Finnish basic-income experiment evaluation",
+        href: "https://tietotarjotin.fi/en/publication/116455/evaluation-of-the-finnish-basic-income-experiment",
+        note: "2,000 people receiving unemployment benefits. Employment rose by 6 days more than the control group in the one-year assessment.",
+      },
+      {
+        label: "Stockton SEED, March 2021",
+        href: "https://www.stocktondemonstration.org/press-landing/guaranteed-income-increases-employment-improves-financial-and-physical-health",
+        note: "125 recipients, $500 a month. First-year full-time employment rose at more than twice the rate of non-recipients.",
+      },
+      {
+        label: "GiveDirectly, Kenya UBI findings, 2023",
+        href: "https://www.givedirectly.org/2023-ubi-results",
+        note: "No net effect on total household labor supply, with a shift toward self-employment.",
+      },
+      {
+        label: "Interstate Medical Licensure Compact",
+        href: "https://imlcc.com/a-faster-pathway-to-physician-licensure/",
+        note: "A faster path to licenses in participating states. Licenses are still issued by the states.",
+      },
+      {
+        label: "FDA 510(k) K251739, da Vinci 5",
+        href: "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K251739",
+        note: "da Vinci Surgical System IS5000, substantially equivalent, decision date January 16, 2026.",
+      },
+    ],
+  },
+];
+
+export const MODEL_CHOICES: { name: string; note: string }[] = [
+  { name: "Wind, solar, and batteries start at 20%", note: "A model choice near Ember's 2025 U.S. wind-and-solar share of about 19%. Solar alone was 8.6%." },
+  { name: "Robot adoption starts at 10%", note: "A model choice. No public series was used as this starting share." },
+  { name: "Public investment starts at 1.0% of GDP", note: "A model choice." },
+  { name: "Buildout starts at 30", note: "A model index from 0 to 100, not a published construction series." },
+  { name: "Health access starts at 20", note: "A model index from 0 to 100." },
+  { name: "Rent pass-through of 0.6", note: "A model choice. A published 43–78% range was not confirmed to one primary source, so that range is not used." },
+  { name: "Healthcare drop capped at 40%", note: "A model choice between health 20 and health 100." },
+  { name: "Growth dividend of 17.5%", note: "A model choice for the share of extra year-10 GDP treated as paying for the plan." },
+  { name: "Score weights and penalties", note: "Model choices that reproduce the published scenario scores. They are not estimates of real-world effects." },
 ];

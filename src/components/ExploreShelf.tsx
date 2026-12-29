@@ -30,20 +30,23 @@ export function ExploreShelf() {
   const [tab, setTab] = useState<ExploreTabId>("real");
   const [trail, setTrail] = useState<TrailId | "all">("all");
 
+  function chooseTrail(next: TrailId | "all") {
+    setTrail(next);
+    if (tabCount(tab, next) > 0) return;
+    const open = TABS.find((item) => tabCount(item.id, next) > 0);
+    if (open) setTab(open.id);
+  }
+
   return (
     <div className="explore-shelf">
-      <p className="lede">
-        A shelf of what is already real, what is worth reading, and what is still a dream. The first tab is 2026
-        evidence. The Dream Wall is labeled speculation.
-      </p>
       <div className="trails" role="group" aria-label="Pick your rabbit hole">
         {TRAILS.map((item) => (
-          <button key={item.id} type="button" aria-pressed={trail === item.id} onClick={() => setTrail(item.id)}>
+          <button key={item.id} type="button" aria-pressed={trail === item.id} onClick={() => chooseTrail(item.id)}>
             {item.label}
           </button>
         ))}
         {trail !== "all" ? (
-          <button type="button" className="btn secondary" onClick={() => setTrail("all")}>
+          <button type="button" className="btn secondary" onClick={() => chooseTrail("all")}>
             Show all
           </button>
         ) : null}

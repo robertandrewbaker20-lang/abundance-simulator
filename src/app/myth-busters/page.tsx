@@ -1,20 +1,31 @@
+import type { Metadata } from "next";
 import { PageFrame } from "@/components/PageFrame";
 import { MYTHS } from "@/content/learn";
+
+export const metadata: Metadata = {
+  title: "Claims, Checked",
+  description: "Ten common claims, from doubters and from boosters. Each card says what holds up, what doesn't, and where the numbers come from.",
+};
 
 export default function MythBustersPage() {
   return (
     <PageFrame
-      title="Myth-Busters"
-      lede="Ten claims, with what is true, the real concern, and a source where one is already checked."
+      title="Claims, Checked"
+      lede="Ten common claims, from doubters and from boosters. Each card says what holds up, what doesn't, and where the numbers come from."
     >
       <div className="myth-grid">
         {MYTHS.map((card) => (
           <article key={card.id} className="myth-card">
+            <p className="verdict">{card.verdict}</p>
             <h2>{card.myth}</h2>
-            <p>
-              <strong>What&apos;s true. </strong>
-              {card.truth}
-            </p>
+            <p>{card.lead}</p>
+            <details>
+              <summary>The numbers</summary>
+              <p>
+                <strong>What&apos;s true. </strong>
+                {card.truth}
+              </p>
+            </details>
             {card.hopeful ? (
               <p>
                 <strong>The hopeful side. </strong>
