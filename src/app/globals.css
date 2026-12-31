@@ -776,7 +776,10 @@ h1 { scroll-margin-top: calc(26vh + 5.5rem); }
   color: #d5e2ef;
 }
 
-.challenge-dialog { width: min(34rem, calc(100vw - 1.25rem)); }
+.challenge-dialog {
+  width: min(34rem, calc(100vw - 1.25rem));
+  color-scheme: light;
+}
 .challenge-form { display: grid; gap: 0.7rem; }
 .challenge-form fieldset {
   border: 0;
@@ -793,10 +796,35 @@ h1 { scroll-margin-top: calc(26vh + 5.5rem); }
   gap: 0.45rem;
 }
 .challenge-form input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
   width: 1.05rem;
   height: 1.05rem;
-  accent-color: #1f6b3a;
+  margin: 0;
   flex: none;
+  border: 1.5px solid #334155;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-content: center;
+}
+.challenge-form input[type="radio"]::before {
+  content: "";
+  width: 0.48rem;
+  height: 0.48rem;
+  border-radius: 50%;
+  background: #1f6b3a;
+  transform: scale(0);
+}
+.challenge-form input[type="radio"]:checked {
+  border-color: #1f6b3a;
+}
+.challenge-form input[type="radio"]:checked::before {
+  transform: scale(1);
+}
+.challenge-form input[type="radio"]:focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
 }
 .challenge-form input[type="text"],
 .challenge-form input[type="url"],
