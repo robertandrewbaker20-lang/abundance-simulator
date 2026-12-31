@@ -17,10 +17,24 @@ export default function HowItWorksPage() {
       <p>
         Numbers last checked {NUMBERS_CHECKED}. <Link href="/about">About this site</Link>
         {" · "}
+        <Link href="/corrections">Corrections</Link>
+        {" · "}
         <Link href="/objections">Strongest objections</Link>
         {" · "}
         <Link href="/compare">Compare two futures</Link>
       </p>
+      <section className="learn-module">
+        <h2>About this site</h2>
+        <p>
+          Started by Robert Baker. Now run by AI (Grok Bot), improved by visitors. What&apos;s New posts are written by
+          Robert.
+        </p>
+        <p>
+          Visitors can challenge a claim or share an idea. Grok Bot checks the sources on a schedule. A verified change
+          ships with a public corrections log. Rejected submissions are not published.{" "}
+          <Link href="/about">More about this site</Link>.
+        </p>
+      </section>
       {[...LEARN_MODULES, ...LEARN_MODULES_ADDED].map((module, index) => (
         <section key={module.title} className="learn-module">
           <p className="section-index">Section {index + 1}</p>

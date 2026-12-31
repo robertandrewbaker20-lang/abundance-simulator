@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const ROUTES = ["/", "/dream-wall", "/whats-new", "/myth-busters", "/explore", "/how-it-works", "/compare", "/learn", "/references"] as const;
+const ROUTES = ["/", "/dream-wall", "/whats-new", "/myth-busters", "/explore", "/how-it-works", "/corrections", "/compare", "/learn", "/references", "/about"] as const;
 
 async function morphOf(page: Page): Promise<number> {
   return page.locator(".cityscape").evaluate((element) => {
@@ -411,6 +411,48 @@ test("compare can include the current future and shows a city on each side", asy
   expect(zeroFill).toBeLessThan(2);
 });
 
+test("challenge dialog opens, fills the page, and submits", async ({ page }) => {
+  await page.route("**/api/challenges", async (route) => {
+    const payload = route.request().postDataJSON() as { page?: string; argument?: string; website?: string };
+    expect(payload.page).toBe("/myth-busters");
+    expect(payload.argument?.length).toBeGreaterThan(12);
+    expect(payload.website ?? "").toBe("");
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true }),
+    });
+  });
+  await page.goto("/myth-busters");
+  await page.getByRole("button", { name: "Challenge this" }).first().click();
+  const dialog = page.getByRole("dialog", { name: "Challenge this" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByLabel("Page")).toHaveValue("/myth-busters");
+  await dialog.getByLabel("What's wrong").fill("This card should cite a newer public source for the water figure.");
+  await dialog.getByLabel(/Evidence link/).fill("https://example.com/water-source");
+  await page.waitForTimeout(3200);
+  await dialog.getByRole("button", { name: "Send" }).click();
+  await expect(dialog.getByRole("status")).toContainText("Thanks. This was received");
+});
+
+test("a claim card can open Challenge this with that claim", async ({ page }) => {
+  await page.goto("/myth-busters");
+  await page.locator(".myth-card").first().getByRole("button", { name: "Challenge this" }).click();
+  const dialog = page.getByRole("dialog", { name: "Challenge this" });
+  await expect(dialog.getByRole("textbox", { name: "Claim" })).toHaveValue("Data centers ruin the grid and drain water.");
+});
+
+test("corrections log lists the launch entry and not raw submissions", async ({ page }) => {
+  await page.goto("/corrections");
+  await expect(page.getByRole("heading", { name: "Corrections" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Visitors can challenge a claim/ })).toBeVisible();
+  await expect(page.getByText("Raw submissions are not published here.")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Corrections" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+});
+
 test("an unknown address shows the site 404 page", async ({ page }) => {
   const response = await page.goto("/this-page-does-not-exist");
   expect(response?.status()).toBe(404);
@@ -481,7 +523,7 @@ async function expectHighContrastLink(link: ReturnType<Page["locator"]>) {
   expect(contrast.ratio).toBeGreaterThanOrEqual(4.5);
 }
 
-const CONTRAST_PAGES = ["/dream-wall", "/myth-busters", "/explore", "/how-it-works", "/whats-new", "/compare"] as const;
+const CONTRAST_PAGES = ["/dream-wall", "/myth-busters", "/explore", "/how-it-works", "/whats-new", "/compare", "/corrections"] as const;
 
 for (const width of [1280, 390]) {
   test(`redesigned pages keep readable text at ${width}px`, async ({ page }) => {

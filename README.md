@@ -18,7 +18,7 @@ The score, the gauges, and the funding lines are a teaching tool. They are not a
 flowchart TD
   A["Hero: full-bleed abundant city"] -->|Start the seven decisions| B["Backdrop becomes a 2026 cityscape"]
   A -->|Jump straight to Free Play| E["Free-Play Sandbox"]
-  A -.->|nav| L["Dream Wall, What's New, Claims, Explore, How It Works"]
+  A -.->|nav| L["Dream Wall, What's New, Claims, Explore, How It Works, Corrections"]
   B --> C["Guided Mode: 7 decisions"]
   C -->|each choice morphs city and gauges| C
   C --> E
@@ -30,9 +30,9 @@ flowchart TD
 3. Free Play unlocks the seven sliders, the floor type, and the presets.
 4. The Abundance Score runs from -100 to +100. The city crossfades with `--morph = (score + 100) / 200`. Reduced motion switches without the animation.
 5. Results show the score and band, gauges, a day-in-the-life card, warning pills, and how the plan is paid for in year 10. The funding gap is shown and does not lower the score.
-6. Other pages cover the Dream Wall, Claims, Explore, How It Works, Compare, Objections, and About. What's New stays empty until the owner adds a post.
+6. Other pages cover the Dream Wall, Claims, Explore, How It Works, Corrections, Compare, Objections, and About. What's New stays empty until Robert adds a post.
 
-Settings can be shared with a query string. Nothing personal is stored.
+Settings can be shared with a query string. Challenge this stores a submission for review. The raw IP is not stored.
 
 ## Stack
 
@@ -40,7 +40,8 @@ Settings can be shared with a query string. Nothing personal is stored.
 - Plain CSS
 - Vitest for the model
 - Playwright for smoke tests
-- Fully client-side. No backend, database, accounts, analytics, or paid services
+- Pages stay static. One server route accepts Challenge this submissions into Neon Postgres
+- No accounts, analytics, or paid captcha
 
 ## What I learned
 
@@ -65,11 +66,11 @@ npm run build
 npm run test:e2e
 ```
 
-`npm run build` writes a static site in `out/`. The end-to-end script serves that folder.
+`npm run build` writes a Next.js production build. The end-to-end script starts that server.
 
 ## Add a What's New post
 
-The owner writes these notes. The live site ships with none until a post is added.
+Robert Baker writes these notes. The live site ships with none until a post is added.
 
 1. Copy [`content/whats-new/_template.md`](content/whats-new/_template.md) to `content/whats-new/your-slug.md`. The file name becomes the page address `/whats-new/your-slug/`.
 2. Fill in the header: `title`, `date` as `YYYY-MM-DD`, `status`, `try`, and `checked`.
@@ -77,6 +78,10 @@ The owner writes these notes. The live site ships with none until a post is adde
 4. Run `npm run build`. The build checks the date and the source link, writes `public/feed.xml`, and creates the post page. The welcome card and Free Play then link to the newest post.
 
 Do not name a post file with a leading underscore. Those files are templates and stay unpublished.
+
+## Review a visitor challenge
+
+See [`docs/REVIEWING.md`](docs/REVIEWING.md). Accepted changes go in the same pull request as a file under `content/changelog/`.
 
 ## Tune the model
 

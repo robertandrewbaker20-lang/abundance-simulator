@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/myth-busters", label: "Claims" },
   { href: "/explore", label: "Explore" },
   { href: "/how-it-works", label: "How It Works" },
+  { href: "/corrections", label: "Corrections" },
 ] as const;
 
 function isActive(pathname: string, href: string): boolean {
@@ -19,6 +20,7 @@ function isActive(pathname: string, href: string): boolean {
   if (href === "/dream-wall") return path === "/dream-wall";
   if (href === "/whats-new") return path === "/whats-new" || path.startsWith("/whats-new/");
   if (href === "/how-it-works") return path === "/how-it-works" || path === "/learn" || path === "/references" || path === "/about" || path === "/objections" || path === "/compare";
+  if (href === "/corrections") return path === "/corrections" || path === "/changelog";
   return path === href;
 }
 
