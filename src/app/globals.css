@@ -787,6 +787,17 @@ h1 { scroll-margin-top: calc(26vh + 5.5rem); }
 }
 .challenge-form legend { font-weight: 700; padding: 0; }
 .challenge-form label { display: grid; gap: 0.25rem; font-weight: 600; }
+.challenge-form fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.challenge-form input[type="radio"] {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: #1f6b3a;
+  flex: none;
+}
 .challenge-form input[type="text"],
 .challenge-form input[type="url"],
 .challenge-form input[type="email"],
@@ -798,7 +809,7 @@ h1 { scroll-margin-top: calc(26vh + 5.5rem); }
   background: #fff;
   color: #101820;
 }
-.challenge-form textarea { resize: vertical; min-height: 7rem; }
+.challenge-form textarea { resize: vertical; min-height: 5.5rem; }
 .challenge-form .quiet { font-weight: 500; color: #334155; }
 .challenge-help, .challenge-consent, .challenge-count { color: #1c2833; font-size: 0.92rem; }
 .challenge-count { margin: -0.35rem 0 0; }
