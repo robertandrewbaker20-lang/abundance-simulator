@@ -2,7 +2,7 @@
 date: 2026-12-31
 title: Visitors can challenge a claim or share an idea
 credit: started by Robert Baker; this change by Grok Bot
-pr:
+pr: https://github.com/robertandrewbaker20-lang/abundance-simulator/pull/3
 ---
 
 ## What changed
