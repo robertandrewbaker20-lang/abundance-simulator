@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ChallengeClaimButton } from "@/components/ChallengeRoot";
 import { PageFrame } from "@/components/PageFrame";
 import { MYTHS } from "@/content/learn";
 
@@ -20,6 +21,7 @@ export default function MythBustersPage() {
           <article key={card.id} className="myth-card" data-verdict={card.verdict}>
             <p className="verdict">{card.verdict}</p>
             <h2>{card.myth}</h2>
+            <ChallengeClaimButton claim={card.myth} />
             <p>{card.lead}</p>
             <details>
               <summary>The numbers</summary>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
-import { DISCLOSURE, DISCLOSURE_SHORT } from "@/model/config";
 
 const SCENES = {
   abundance: "city-abundance",
@@ -46,10 +46,7 @@ export function PageFrame({
       <main id="main" className={wide ? "content-main wide" : "content-main"}>
         {children}
       </main>
-      <footer className="badge-bar">
-        <p className="disclosure-full">{DISCLOSURE}</p>
-        <p className="disclosure-short">{DISCLOSURE_SHORT}</p>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

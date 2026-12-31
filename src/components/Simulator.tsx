@@ -7,10 +7,9 @@ import { Cityscape } from "@/components/Cityscape";
 import { GaugeStrip } from "@/components/GaugeStrip";
 import { Hero } from "@/components/Hero";
 import { ResultsPanel } from "@/components/ResultsPanel";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
 import {
-  DISCLOSURE,
-  DISCLOSURE_SHORT,
   FLOOR_TYPES,
   FREE_PLAY_START,
   GUIDED,
@@ -428,10 +427,7 @@ export function Simulator({ latestPost = null }: { latestPost?: { title: string;
         )}
       </main>
 
-      <footer className="badge-bar">
-        <p className="disclosure-full">{DISCLOSURE}</p>
-        <p className="disclosure-short">{DISCLOSURE_SHORT}</p>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
